@@ -1,38 +1,882 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d0f"><title>Trail Coach 2.7</title>
-<style>html,body{margin:0;background:#0b0d0f;color:#f2f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}#boot{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.small{font-size:13px;color:#8e9aa5;margin-top:8px}</style>
-</head><body><div id="boot"><div><strong>Trail Coach</strong><div class="small">Laddar v2.7…</div></div></div>
-<script>
-(async()=>{
- try{
-  const parts=["./tc27/index.part00","./tc27/index.part01","./tc27/index.part02","./tc27/index.part03","./tc27/index.part04","./tc27/index.part05","./tc27/index.part06","./tc27/index.part07","./tc27/index.part08","./tc27/index.part09","./tc27/index.part10","./tc27/index.part11","./tc27/index.part12","./tc27/index.part13","./tc27/index.part14","./tc27/index.part15","./tc27/index.part16"];
-  const chunks=await Promise.all(parts.map(async p=>{
-    const r=await fetch(p+'?v=2703',{cache:'no-store'});
-    if(!r.ok)throw new Error(p+' HTTP '+r.status);
-    const raw=await r.text();
-    const clean=raw.replace(/[^A-Za-z0-9+/=]/g,'');
-    if(!clean)throw new Error(p+' är tom efter Base64-sanering');
-    if(clean.length%4!==0)throw new Error(p+' har ogiltig Base64-längd '+clean.length);
-    let bin;
-    try{bin=atob(clean)}catch(err){throw new Error(p+' kunde inte Base64-avkodas: '+(err.message||err));}
-    const u8=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-    return u8;
-  }));
-  const total=chunks.reduce((n,c)=>n+c.length,0);
-  const u8=new Uint8Array(total);let off=0;
-  for(const c of chunks){u8.set(c,off);off+=c.length;}
-  if(u8.length<2||u8[0]!==0x1f||u8[1]!==0x8b)throw new Error('Payload kunde inte avkodas korrekt: gzip-header saknas.');
-  if(typeof DecompressionStream==='undefined')throw new Error('Din webbläsare saknar gzip-stöd som krävs av denna installation.');
-  let html;
-  try{
-    const ds=new DecompressionStream('gzip');
-    html=await new Response(new Blob([u8]).stream().pipeThrough(ds)).text();
-  }catch(err){throw new Error('Gzip-payloaden är skadad eller ofullständig: '+(err.message||err));}
-  if(!html||!/<html[\s>]/i.test(html))throw new Error('Payload packades upp men innehåller inte giltig Trail Coach HTML.');
-  document.open();document.write(html);document.close();
- }catch(e){const b=document.getElementById('boot');if(b)b.innerHTML='<div><strong>Kunde inte ladda Trail Coach 2.7</strong><div class="small">'+String(e.message||e)+'</div></div>';console.error(e)}
-})();
-</script></body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trail Coach">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Trail Coach 3.0</title>
+<link rel="stylesheet" href="app.css?v=3.0.0">
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <div class="eyebrow">TRAIL COACH · IDRE FJÄLLMARATON 2027</div>
+    <div class="title-row"><h1>Trail Coach</h1><span class="version-pill">v3.0</span></div>
+    <p style="margin:0">Hälsa · träning · adaptiv plan · Garmin Enduro 3</p>
+  </div>
+  <div class="header-sync">
+      <div class="status"><span id="dot" class="dot"></span><span id="status">Inte ansluten</span></div>
+      <div id="lastUpdatedHeader" class="last-updated">Ej uppdaterad</div>
+    </div>
+</header>
+
+<div class="tabs" aria-label="Huvudnavigation">
+  <button class="tabbtn active" aria-current="page" data-tab="dashboard"><span class="navicon">⌂</span><span class="navlabel">Idag</span></button>
+  <button class="tabbtn" data-tab="trends"><span class="navicon">↗</span><span class="navlabel">Analys</span></button>
+  <button class="tabbtn" data-tab="planning"><span class="navicon">▦</span><span class="navlabel">Plan</span></button>
+  <button class="tabbtn" data-tab="coachreview"><span class="navicon">✦</span><span class="navlabel">Coach</span></button>
+  <button class="tabbtn" data-tab="settings"><span class="navicon">⚙</span><span class="navlabel">Inställningar</span></button>
+</div>
+
+<section id="dashboard" class="tab active">
+<div class="grid">
+<!-- V3_START -->
+<section class="panel full tc3-brief" aria-labelledby="tc3Greeting">
+  <div class="tc3-top"><div><div id="tc3Date" class="tc3-kicker">Idag</div><h2 id="tc3Greeting">Din träningsdag</h2></div><div class="tc3-sync" id="tc3Sync">Ingen synk</div></div>
+  <div class="tc3-readings" id="tc3Readings" aria-live="polite"></div>
+  <div class="tc3-actions"><button id="tc3OpenHealth" class="good">Hälsostudio <span aria-hidden="true">↗</span></button><button id="tc3OpenCheckin" class="secondary">Check-in</button></div>
+  <div class="tc3-weekhead"><strong>Veckan i rörelse</strong><span id="tc3WeekTotal">—</span></div>
+  <div class="tc3-weekstrip" id="tc3WeekStrip" aria-label="Träning per veckodag"></div>
+  <div class="tc3-daydetail" id="tc3DayDetail" aria-live="polite">Anslut till Intervals för veckans träning.</div>
+</section>
+<!-- V3_END -->
+
+  <section class="panel metric"><h3>Fitness</h3><div id="fitness" class="value">—</div><div class="sub">CTL · HRSS efter omräkning</div></section>
+  <section class="panel metric"><h3>Fatigue</h3><div id="fatigue" class="value">—</div><div class="sub">ATL</div></section>
+  <section class="panel metric"><h3>Form</h3><div id="form" class="value">—</div><div class="sub">CTL − ATL</div></section>
+  <section class="panel metric trail-engine-metric">
+    <div class="trail-engine-mini-head">
+      <h3>Trail Engine</h3>
+      <div id="trailEngineMiniDelta" class="trail-engine-mini-delta">—</div>
+    </div>
+    <div id="trailEngine" class="value">—</div>
+    <div id="trailEngineSub" class="sub">hållbar aerob kapacitet · 0–100</div>
+  </section>
+
+  <section class="panel full today-training-panel">
+    <div class="today-training-head">
+      <div>
+        <div id="todayTrainingEyebrow" class="command-eyebrow">DAGENS TRÄNING</div>
+        <div id="nextUpTitle" class="next-up-title">Inget planerat pass</div>
+        <div id="nextUpMeta" class="small">Intervals-kalendern uppdateras automatiskt.</div>
+      </div>
+      <div id="todayTrainingStatus" class="training-status idle">—</div>
+    </div>
+
+    <div id="todayTrainingComparison" class="today-training-comparison" style="display:none"></div>
+
+    <div class="today-training-actions">
+      <button id="nextUpPlanAction" class="secondary">Visa plan</button>
+      <button id="nextUpExecutionAction" class="secondary" style="display:none">Visa utförande</button>
+      <button id="nextUpAction" class="secondary">Öppna Plan</button>
+    </div>
+
+    <div id="todayTrainingFollowing" class="today-training-following" style="display:none"></div>
+  </section>
+
+  <section class="panel wide7">
+    <h2>Fitness / Fatigue / Form · 8 veckor</h2>
+    <div class="chartwrap"><svg id="fitnessChart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
+    <div class="legend"><span style="--c:#8fc7ff">Fitness</span><span style="--c:#f4c95d">Fatigue</span><span style="--c:#73e2a7">Form</span></div>
+    <div class="today-engine-divider"></div>
+    <div class="today-engine-head">
+      <div>
+        <h3>Trail Engine · 8 veckor</h3>
+        <div class="small">Hållbar aerob kapacitet · veckopunkter</div>
+      </div>
+      <div id="todayTrailEngineDelta" class="training-status idle">—</div>
+    </div>
+    <div class="tc-svg-chart-wrap today-trail-engine-chart"><svg id="todayTrailEngineChart" class="tc-engine-svg" viewBox="0 0 900 180" preserveAspectRatio="none" aria-label="Trail Engine utveckling 8 veckor"></svg></div>
+    <div id="todayTrailEngineChartNote" class="small today-engine-note">—</div>
+  </section>
+
+  <section class="panel wide5 recovery-panel">
+    <div class="recovery-head">
+      <div>
+        <h2>Återhämtning idag</h2>
+        <div class="small">Garmin → Intervals wellness</div>
+      </div>
+      <div id="recoveryBadge" class="recovery-badge">—</div>
+    </div>
+    <div class="recovery-score-row">
+      <div>
+        <div id="trailRecovery" class="recovery-score">—</div>
+        <div class="small">Trail Recovery · egen heuristik</div>
+      </div>
+      <div id="recoveryCoverage" class="recovery-coverage">—</div>
+    </div>
+    <div class="kpis recovery-kpis">
+      <div class="mini health-metric" data-health="hrv"><div id="hrv" class="v">—</div><div class="l">HRV ms</div><div id="hrvBase" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="restingHR"><div id="rhr" class="v">—</div><div class="l">Vilopuls bpm</div><div id="rhrBase" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="sleepSecs"><div id="sleep" class="v">—</div><div class="l">Sömn timmar</div><div id="sleepBase" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="sleepScore"><div id="sleepScoreToday" class="v">—</div><div class="l">Sleep Score</div><div id="sleepScoreBase" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="spO2"><div id="spo2Today" class="v">—</div><div class="l">SpO₂ %</div><div id="spo2Base" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="respiration"><div id="respToday" class="v">—</div><div class="l">Respiration /min</div><div id="respBase" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="steps"><div id="stepsToday" class="v">—</div><div class="l">Steg</div><div id="stepsBase" class="metric-base">—</div></div>
+      <div class="mini health-metric" data-health="readiness"><div id="readiness" class="v">—</div><div class="l">Intervals readiness</div><div id="readinessBase" class="metric-base">—</div></div>
+    </div>
+    <div id="coachToday" class="notice">Anslut för coachbedömning.</div>
+    <div class="health-disclaimer">Trail Recovery är Trail Coach egen sammanvägning av de wellness-signaler som faktiskt finns i Intervals och är inte ett medicinskt mått.</div>
+  </section>
+
+  <section class="panel full checkin-panel">
+    <div class="checkin-head">
+      <div>
+        <h2>Daglig check-in</h2>
+        <div class="small">10 sekunder subjektiv data som kompletterar Garmin. Ingen separat post-workout-enkät behövs när Garmin RPE/Feel finns i Intervals.</div>
+      </div>
+      <div id="checkinSaved" class="checkin-saved">Ej sparad</div>
+    </div>
+    <div class="checkin-grid">
+      <div class="field"><label>Energi · 1 låg → 5 hög</label><select id="ciEnergy"><option value="">—</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+      <div class="field"><label>Ben/kropp · 1 tung → 5 fräsch</label><select id="ciBody"><option value="">—</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+      <div class="field"><label>Motivation · 1 låg → 5 hög</label><select id="ciMotivation"><option value="">—</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+      <div class="field"><label>Stress · 1 låg → 5 hög</label><select id="ciStress"><option value="">—</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label>Smärta/obehag · 0–10</label><input id="ciPain" type="number" min="0" max="10" step="1" value="0"></div>
+      <div class="field"><label>Sjukdomskänsla</label><select id="ciIllness"><option value="no" selected>Nej</option><option value="yes">Ja</option></select></div>
+    </div>
+    <div class="row checkin-actions">
+      <div class="field checkin-note"><label>Kommentar · valfri</label><input id="ciNote" maxlength="180" placeholder="Ex. stela vader, sov dåligt, känner mig stark"></div>
+      <div><button id="saveCheckin" class="secondary">Spara check-in</button></div>
+    </div>
+    <div id="checkinImpact" class="notice">Check-in påverkar Trail Recovery först när du sparar den.</div>
+  </section>
+
+  <section class="panel full">
+    <h2>Senaste 28 dagarna</h2>
+    <div class="kpis four">
+      <div class="mini"><div id="runKm28" class="v">—</div><div class="l">Löpning · km</div></div>
+      <div class="mini"><div id="runHours28" class="v">—</div><div class="l">Löpning · timmar</div></div>
+      <div class="mini"><div id="elev28" class="v">—</div><div class="l">Löphöjdmeter</div></div>
+      <div class="mini"><div id="longest28" class="v">—</div><div class="l">Längsta löppass</div></div>
+      <div class="mini"><div id="sessions28" class="v">—</div><div class="l">Alla aktiviteter</div></div>
+      <div class="mini"><div id="totalHours28" class="v">—</div><div class="l">Total träning · timmar</div></div>
+      <div class="mini"><div id="strength28" class="v">—</div><div class="l">Styrkepass</div></div>
+      <div class="mini"><div id="strengthKg28" class="v">—</div><div class="l">Styrkevolym · kg</div></div>
+      <div class="mini"><div id="yoga28" class="v">—</div><div class="l">Yoga · pass</div></div>
+      <div class="mini"><div id="load28" class="v">—</div><div class="l">Training Load</div></div>
+    </div>
+  </section>
+
+  <section class="panel full activity28-panel">
+    <div class="activity28-head">
+      <div>
+        <h2>Aktiviteter · senaste 28 dagarna</h2>
+        <div class="small">Tryck på en aktivitet för puls, zoner, belastning och övrig statistik.</div>
+      </div>
+      <div id="activities28Count" class="activity-count">—</div>
+    </div>
+    <div id="activities28List" class="activity-list28">
+      <div class="small">Ingen data.</div>
+    </div>
+  </section>
+
+</div>
+</section>
+
+<section id="trends" class="tab">
+<div class="grid">
+<section class="panel full tc3-health" id="tc3HealthStudio" aria-labelledby="tc3HealthTitle">
+  <div class="tc3-top"><div><div class="tc3-kicker">Din historik</div><h2 id="tc3HealthTitle">Hälsostudio</h2></div><span class="tc3-sync" id="tc3HealthCoverage">Ingen data</span></div>
+  <div class="tc3-period" id="tc3Period" aria-label="Historikperiod"><button type="button" data-period="7">7d</button><button type="button" data-period="28" aria-pressed="true">28d</button><button type="button" data-period="90">90d</button><button type="button" data-period="180">180d</button><button type="button" data-period="365">1 år</button></div>
+  <label for="tc3Metric" class="tc3-label">Hälsomått</label><select id="tc3Metric"><option value="hrv_rmssd">HRV · rMSSD</option><option value="resting_hr">Vilopuls</option><option value="blood_pressure">Blodtryck · Intervals & manuell</option></select>
+  <div class="tc3-focus"><div><div id="tc3Latest" class="tc3-focusvalue">—</div><div class="small" id="tc3LatestDate">Ingen mätning</div></div><div class="tc3-stat"><span>Snitt i perioden</span><strong id="tc3Mean">—</strong><span id="tc3Count">0 mätningar</span></div></div>
+  <div class="tc3-chartframe"><svg id="tc3HealthChart" viewBox="0 0 340 177" role="img" aria-label="Historikgraf" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div id="tc3Legend" class="tc3-legend"></div>
+  <label class="tc3-label" for="tc3DayPicker">Utforska en dag <strong id="tc3CursorDate">—</strong></label><input id="tc3DayPicker" type="range" min="0" max="27" value="27" step="1" aria-label="Välj dag i perioden">
+  <div id="tc3CursorValues" class="tc3-daydetail" aria-live="polite">Ingen mätning.</div>
+  <div class="tc3-data-note" id="tc3HealthNote">Datakälla: Intervals wellness. Avbrott i grafen betyder att mätvärden saknas.</div>
+  <details class="tc3-bp" id="tc3BpDetails"><summary>Logga blodtryck manuellt <span aria-hidden="true">＋</span></summary>
+    <p class="small">Om blodtrycket inte synkas från Intervals, lägg in din egen mätning (mmHg). En mätning per datum, lokalt på denna iPhone. Den exporteras separat från Intervals-data. Inga värden tolkas medicinskt.</p>
+    <div class="tc3-bp-grid"><div class="field"><label for="tc3BpDate">Datum</label><input id="tc3BpDate" type="date"></div><div class="field"><label for="tc3BpSys">Systoliskt</label><input id="tc3BpSys" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="mmHg"></div><div class="field"><label for="tc3BpDia">Diastoliskt</label><input id="tc3BpDia" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="mmHg"></div></div>
+    <button id="tc3BpSave" class="good">Spara mätning</button><div id="tc3BpStatus" class="small" role="status"></div><div id="tc3BpList" class="tc3-bp-list"></div>
+  </details>
+  <div class="tc3-actions"><button id="tc3HealthExport" class="secondary">Exportera hälsohistorik</button><button id="tc3ShareHealth" class="secondary" disabled>Dela fil</button></div>
+  <p class="small tc3-privacy">Exporten innehåller känsliga hälsouppgifter. Dela den endast med tjänster och personer du själv väljer. Ingen Apple Health/HealthKit-åtkomst.</p>
+</section>
+
+  <section class="panel wide7">
+    <h2>Löpning · 8 veckor</h2>
+    <div class="chartwrap"><svg id="weeklyChart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
+    <div class="legend"><span style="--c:#8fc7ff">Km/vecka</span><span style="--c:#73e2a7">Längsta pass km</span></div>
+  </section>
+  <section class="panel wide5">
+    <h2>Veckosammanställning</h2>
+    <div id="weekCards" class="weekcards"></div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>HRV och vilopuls · 28 dagar</h2>
+    <div class="chartwrap"><svg id="recoveryChart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
+    <div class="legend"><span style="--c:#8fc7ff">HRV</span><span style="--c:#f4c95d">Vilopuls</span></div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>Health & Recovery · 7 / 28 / 90 dagar</h2>
+    <div class="health-table-wrap">
+      <table class="health-table">
+        <thead><tr><th>Mått</th><th class="num">Senaste</th><th class="num">7d</th><th class="num">28d</th><th class="num">90d</th></tr></thead>
+        <tbody id="healthTrendRows"><tr><td colspan="5" class="small">Ingen wellness-data.</td></tr></tbody>
+      </table>
+    </div>
+    <div id="healthTrendNote" class="notice">Visar endast fält som faktiskt finns i Intervals.icu.</div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>Post-workout feedback · 28 dagar</h2>
+    <div class="kpis four">
+      <div class="mini"><div id="feedbackRpe" class="v">—</div><div class="l">Snitt RPE</div><div id="feedbackRpeCount" class="metric-base">—</div></div>
+      <div class="mini"><div id="feedbackFeel" class="v">—</div><div class="l">Snitt Feel</div><div id="feedbackFeelCount" class="metric-base">—</div></div>
+      <div class="mini"><div id="feedbackCompliance" class="v">—</div><div class="l">Garmin Execution Score</div><div id="feedbackComplianceCount" class="metric-base">—</div></div>
+      <div class="mini"><div id="feedbackDecoupling" class="v">—</div><div class="l">Snitt decoupling</div><div id="feedbackDecouplingCount" class="metric-base">—</div></div>
+    </div>
+    <div id="feedbackTrendNote" class="notice">RPE och Feel kommer från Garmin/Intervals. Intervals plan-compliance är inte samma sak som Garmin Execution Score.</div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>Pulszoner vid löpning · 28 dagar</h2>
+    <div id="zoneBar" class="zonebar"></div>
+    <div id="zoneLegend" class="zonelegend"></div>
+    <div class="notice">Zonfördelningen bygger på <code>icu_hr_zone_times</code> från Garmin/Intervals och använder dina aktuella löpzoner.</div>
+  </section>
+
+  <section class="panel full trail-engine-chart-panel">
+    <div class="trail-engine-head">
+      <div>
+        <h2>Trail Engine · 8 veckor</h2>
+        <div class="small">Utveckling av hållbar aerob kapacitet. Veckovärden minskar brus från enskilda dagar.</div>
+      </div>
+      <div id="trailEngine8wDelta" class="training-status idle">—</div>
+    </div>
+    <div class="tc-svg-chart-wrap trail-engine-chart"><svg id="trailEngineChart" class="tc-engine-svg" viewBox="0 0 900 240" preserveAspectRatio="none" aria-label="Trail Engine utveckling 8 veckor"></svg></div>
+    <div class="legend trail-engine-legend">
+      <span><i class="legend-line engine"></i>Trail Engine</span>
+      <span><i class="legend-line recovery"></i>Återhämtning</span>
+      <span><i class="legend-line durability"></i>Durability</span>
+    </div>
+    <div id="trailEngineChartNote" class="small">—</div>
+  </section>
+
+  <section class="panel wide6 trail-engine-panel">
+    <div class="trail-engine-head">
+      <div>
+        <h2>Trail Engine · uthållighet</h2>
+        <div class="small">Trail Coach egen transparenta indikator · inte laboratoriemätt VO₂max.</div>
+      </div>
+      <div id="trailEngineBadge" class="training-status idle">—</div>
+    </div>
+    <div class="trail-engine-score-row">
+      <div>
+        <div id="trailEngineTrendScore" class="trail-engine-score">—</div>
+        <div class="small">0–100 · 28/90-dagars perspektiv</div>
+      </div>
+      <div>
+        <div id="trailEngineDelta28" class="trail-engine-delta">—</div>
+        <div class="small">mot 28 dagar sedan</div>
+      </div>
+    </div>
+    <div id="trailEngineComponents" class="trail-engine-components"></div>
+    <div id="trailEngineNote" class="notice">Anslut för beräkning.</div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>Garmin VO₂max · 90 dagar</h2>
+    <div class="chartwrap"><svg id="vo2Chart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
+    <div class="kpis" style="margin-top:10px">
+      <div class="mini"><div id="vo2CurrentTrend" class="v">—</div><div class="l">Garmin · senaste</div></div>
+      <div class="mini"><div id="vo2Delta28" class="v">—</div><div class="l">Förändring 28 dagar</div></div>
+      <div class="mini"><div id="vo2Delta90" class="v">—</div><div class="l">Förändring 90 dagar</div></div>
+      <div class="mini"><div id="vo2Samples90" class="v">—</div><div class="l">Registrerade värden</div></div>
+    </div>
+    <div id="vo2ContextNote" class="notice" style="margin-top:10px">Garmin VO₂max är ett passbaserat estimat. Trail Engine används separat för långsiktig, hållbar aerob utveckling.</div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>Sportmix · 28 dagar</h2>
+    <div class="scroll" style="max-height:330px">
+      <table><thead><tr><th>Typ</th><th class="num">Pass</th><th class="num">Tid</th><th class="num">Load</th></tr></thead><tbody id="sportRows"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>Coachens utvecklingsfokus</h2>
+    <div id="focusBox" class="coachbox">Anslut för analys.</div>
+  </section>
+</div>
+</section>
+
+<section id="planning" class="tab">
+<div class="grid">
+
+  <section class="panel full tc-plan-home" id="tcPlanHome">
+    <div class="tc-plan-home-head">
+      <div>
+        <div class="command-eyebrow">PLAN</div>
+        <h2>Veckan i ett flöde</h2>
+        <div class="small">1. Välj vecka · 2. Granska schema · 3. Justera vid behov · 4. Publicera och verifiera.</div>
+      </div>
+      <div id="tcPlanStatus" class="training-status idle">SYNCAD</div>
+    </div>
+
+    <div class="tc-plan-toolbar">
+      <div class="field tc-week-field"><label>Vecka att hantera</label><select id="tcPlanWeekSelect"></select></div>
+      <button id="tcPlanRefresh" class="secondary" type="button">Läs in Intervals-plan</button>
+      <button id="tcPlanPublish" class="good" type="button" disabled>Publicera vald vecka</button>
+    </div>
+
+    <div class="tc-plan-summary-grid">
+      <div class="tc-summary-card"><span>Källa</span><strong id="tcPlanSource">Intervals</strong></div>
+      <div class="tc-summary-card"><span>Pass</span><strong id="tcPlanCount">0</strong></div>
+      <div class="tc-summary-card"><span>Planerad tid</span><strong id="tcPlanMinutes">0 min</strong></div>
+      <div class="tc-summary-card"><span>Ändringar</span><strong id="tcPlanChanges">0</strong></div>
+    </div>
+
+    <div class="tc-plan-config-summary">
+      <div>
+        <span class="tc-mini-label">VECKORYTM</span>
+        <strong id="tcRhythmSummary">—</strong>
+      </div>
+      <button id="tcOpenRhythm" class="secondary" type="button">Ändra</button>
+    </div>
+    <div class="tc-plan-config-summary">
+      <div>
+        <span class="tc-mini-label">TILLFÄLLIG ANPASSNING</span>
+        <strong id="tcConstraintSummary">Normal träning</strong>
+      </div>
+      <button id="tcOpenConstraint" class="secondary" type="button">Ändra</button>
+    </div>
+
+    <div class="tc-week-schedule" id="tcLocalWeekSchedule">
+      <div class="small">Ingen lokal vecka vald.</div>
+    </div>
+    <div id="tcPlanActionMsg" class="notice">Intervals är källan för publicerad plan. Coach/Trail Coach är ett lokalt utkast tills vald vecka har publicerats och lästs tillbaka utan fel.</div>
+  </section>
+
+  <section class="panel full plan-command-center tc-legacy-command">
+    <div class="command-top">
+      <div>
+        <div class="command-eyebrow">VECKOPLAN</div>
+        <div id="planHeroTitle" class="command-title">Ingen lokal plan redo</div>
+        <div id="planHeroText" class="command-copy">Intervals-schemat är källan för vad som faktiskt är publicerat. Skapa eller importera en plan när du vill ändra veckan.</div>
+      </div>
+      <div id="planHeroBadge" class="command-badge idle">INGET UTKAST</div>
+    </div>
+    <div class="command-metrics">
+      <div><strong id="planHeroWeek">—</strong><span>aktiv vecka</span></div>
+      <div><strong id="planHeroCount">0</strong><span>pass i utkast</span></div>
+      <div><strong id="planHeroSource">—</strong><span>källa</span></div>
+      <div><strong id="planHeroDecision">—</strong><span>coachbeslut</span></div>
+    </div>
+    <div class="command-actions">
+      <button id="publishReady" class="good primary-cta" disabled>Publicera aktiv vecka</button>
+      <button id="createDraftQuick" class="secondary" disabled>Skapa 4-veckorsutkast</button>
+      <button id="openAdvancedPlanner" class="secondary">Planverktyg</button>
+    </div>
+    <div id="publishResult" class="notice">Inga opublicerade ändringar.</div>
+  </section>
+
+  <section class="panel full goal-phase-panel tc-secondary-plan-panel">
+    <div class="goal-phase-head">
+      <div>
+        <h2>Mål & automatisk träningsfas</h2>
+        <div class="small">Trail Coach räknar bakåt från dina lopp och väger in träningshistorik, återhämtning och faktisk genomförbarhet.</div>
+      </div>
+      <div id="phaseBadge" class="phase-badge">—</div>
+    </div>
+
+    <div class="phase-overview">
+      <div class="phase-main">
+        <div id="phaseName" class="phase-name">—</div>
+        <div id="phaseReason" class="small">Lägg till ett lopp för automatisk fas.</div>
+      </div>
+      <div class="phase-stats">
+        <div><strong id="phaseDays">—</strong><span>dagar till A-lopp</span></div>
+        <div><strong id="phaseConfidence">—</strong><span>confidence</span></div>
+        <div><strong id="phaseNext">—</strong><span>nästa fas</span></div>
+      </div>
+    </div>
+
+    <div id="raceGoalList" class="race-goal-list"></div>
+
+    <details class="goal-editor">
+      <summary>Lägg till lopp / mål</summary>
+      <div class="goal-editor-body">
+        <div class="goal-form-grid">
+          <div class="field"><label>Namn</label><input id="goalName" placeholder="Ex. Fjällmaraton"></div>
+          <div class="field"><label>Datum</label><input id="goalDate" type="date"></div>
+          <div class="field"><label>Prioritet</label><select id="goalPriority"><option value="A">A · huvudmål</option><option value="B">B · viktigt</option><option value="C">C · träning/test</option></select></div>
+          <div class="field"><label>Distans km · valfritt</label><input id="goalDistance" type="number" min="1" max="300" step="0.1"></div>
+          <div class="field"><label>Höjdmeter · valfritt</label><input id="goalElevation" type="number" min="0" max="20000" step="50"></div>
+          <div class="field"><label>Teknisk terräng</label><select id="goalTechnical"><option value="low">Låg</option><option value="medium">Medel</option><option value="high" selected>Hög</option></select></div>
+          <div class="field"><label>Måltid · valfritt</label><input id="goalTargetTime" placeholder="Ex. 3:00"></div>
+          <div class="field"><label>Kommentar</label><input id="goalNote" maxlength="120" placeholder="Valfri notering"></div>
+        </div>
+        <button id="addGoal" class="secondary">Lägg till mål</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel full constraint-panel tc-secondary-plan-panel" id="tcConstraintPanel">
+    <div class="constraint-head">
+      <div>
+        <h2>Tillfällig omprioritering</h2>
+        <div class="small">Använd när löpning/trail tillfälligt behöver ersättas. Ändrar lokalt utkast – inte redan publicerade pass förrän du publicerar igen.</div>
+      </div>
+      <div id="constraintBadge" class="training-status idle">NORMAL</div>
+    </div>
+    <div class="constraint-grid">
+      <div class="field"><label>Löprestriktion</label>
+        <select id="runRestriction">
+          <option value="normal" selected>Normal träning</option>
+          <option value="no_trail">Undvik teknisk trail · platt/löpband</option>
+          <option value="no_running">Pausa all löpning · låg impact</option>
+        </select>
+      </div>
+      <div class="field"><label>Primär ersättning</label>
+        <select id="replacementPrimary">
+          <option value="Rowing" selected>Roddmaskin</option>
+          <option value="Ride">Inomhuscykel</option>
+        </select>
+      </div>
+      <div class="field"><label>Alternativ om primär inte känns bra</label>
+        <select id="replacementSecondary">
+          <option value="Ride" selected>Inomhuscykel</option>
+          <option value="Rowing">Roddmaskin</option>
+        </select>
+      </div>
+      <div class="field"><label>Gäller till och med</label><input id="constraintUntil" type="date"></div>
+    </div>
+    <div class="field"><label>Notering till Coach</label><input id="constraintNote" type="text" placeholder="Ex. öm tå efter teknisk trail – välj endast smärtfria alternativ"></div>
+    <div class="constraint-actions">
+      <button id="saveConstraint" class="secondary">Spara begränsning</button>
+      <button id="applyConstraint" class="good" disabled>Tillämpa på lokalt utkast</button>
+      <button id="clearConstraint" class="secondary">Återställ normal</button>
+    </div>
+    <div id="constraintMsg" class="notice">Ingen tillfällig begränsning aktiv.</div>
+  </section>
+
+  <section class="panel full schedule-overview-panel tc-intervals-calendar">
+    <div class="schedule-overview-head">
+      <div>
+        <h2>Intervals · denna vecka + nästa vecka</h2>
+        <div id="scheduleRange" class="small">Hämtas automatiskt från Intervals.</div>
+      </div>
+      <button id="refreshSchedule" class="secondary" disabled>Uppdatera schema</button>
+    </div>
+
+    <div class="schedule-kpis">
+      <div class="mini"><div id="scheduleNext7Count" class="v">—</div><div class="l">planerade pass · nästa 7 dagar</div></div>
+      <div class="mini"><div id="scheduleNext7Minutes" class="v">—</div><div class="l">planerad tid · nästa 7 dagar</div></div>
+      <div class="mini"><div id="scheduleNext7Load" class="v">—</div><div class="l">planerad load · nästa 7 dagar</div></div>
+      <div class="mini"><div id="scheduleWeekDone" class="v">—</div><div class="l">utförda pass · denna vecka</div></div>
+    </div>
+
+    <div class="schedule-legend">
+      <span><i class="schedule-dot done"></i>Utfört</span>
+      <span><i class="schedule-dot planned"></i>Planerat</span>
+      <span><i class="schedule-dot paired"></i>Parat</span>
+      <span><i class="schedule-dot candidate"></i>Trolig match</span><span><i class="schedule-dot unpaired"></i>Ej parat</span>
+    </div>
+
+    <div id="scheduleOverview" class="schedule-overview">
+      <div class="small">Anslut till Intervals för kalenderöversikt.</div>
+    </div>
+    <div id="scheduleMsg" class="notice">Översikten är läs-only. Flytta eller ändra publicerade pass i Intervals eller i den lokala planen innan publicering.</div>
+  </section>
+
+  
+  <details class="panel full tc-plan-analysis-details" id="tcPlanAnalysisDetails">
+    <summary>Plananalys & manuella verktyg</summary>
+    <div class="small tc-details-copy">Mål/fas, Race Readiness, baseline, styrkeupplägg, full planöversikt och egna pass. Öppna bara när du behöver fördjupa eller ändra manuellt.</div>
+    <div id="tcPlanAnalysisBody" class="grid tc-plan-analysis-body"></div>
+  </details>
+
+<section class="panel full advanced-planner" id="advancedPlanner">
+    <details id="advancedPlannerDetails" class="advanced-details">
+      <summary>Planinställningar & avancerat</summary>
+      <div class="advanced-body">
+    <div class="plancontrols">
+      <div class="field"><label>Startvecka</label><input id="planStart" type="date"></div>
+      <div class="field"><label>Träningsläge</label>
+        <select id="planMode"><option value="auto" selected>Auto · årstid</option><option value="trail">Barmark · trail</option><option value="winter">Vinter · längdskidor</option></select>
+      </div>
+      <div class="field"><label>Styrkemiljö</label>
+        <select id="strengthMode">
+          <option value="home">Hemgym · 6 kg kettlebell + 10 kg skivstång</option>
+          <option value="gym" selected>Fullt gym · fria vikter/maskiner</option>
+        </select>
+      </div>
+      <div class="field"><label>Gympass / vecka</label>
+        <select id="gymCount">
+          <option value="0">0</option>
+          <option value="1">1 · Gym A</option>
+          <option value="2" selected>2 · Gym A + B</option>
+          <option value="3">3 · Gym A + B + C</option>
+        </select>
+      </div>
+      <div class="field schedule-slot" data-gym-slot="1"><label>Gym A · dag</label>
+        <select id="gymDayA">
+          <option value="0">Måndag</option><option value="1" selected>Tisdag</option><option value="2">Onsdag</option>
+          <option value="3">Torsdag</option><option value="4">Fredag</option><option value="5">Lördag</option><option value="6">Söndag</option>
+        </select>
+      </div>
+      <div class="field schedule-slot" data-gym-slot="2"><label>Gym B · dag</label>
+        <select id="gymDayB">
+          <option value="0">Måndag</option><option value="1">Tisdag</option><option value="2">Onsdag</option>
+          <option value="3">Torsdag</option><option value="4" selected>Fredag</option><option value="5">Lördag</option><option value="6">Söndag</option>
+        </select>
+      </div>
+      <div class="field schedule-slot" data-gym-slot="3"><label>Gym C · dag</label>
+        <select id="gymDayC">
+          <option value="0">Måndag</option><option value="1">Tisdag</option><option value="2" selected>Onsdag</option>
+          <option value="3">Torsdag</option><option value="4">Fredag</option><option value="5">Lördag</option><option value="6">Söndag</option>
+        </select>
+      </div>
+      <div class="field"><label>Yoga / vecka</label>
+        <select id="yogaCount">
+          <option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+        </select>
+      </div>
+      <div class="field schedule-slot" data-yoga-slot="1"><label>Yoga 1 · dag</label>
+        <select id="yogaDay1">
+          <option value="0" selected>Måndag</option><option value="1">Tisdag</option><option value="2">Onsdag</option>
+          <option value="3">Torsdag</option><option value="4">Fredag</option><option value="5">Lördag</option><option value="6">Söndag</option>
+        </select>
+      </div>
+      <div class="field schedule-slot" data-yoga-slot="2"><label>Yoga 2 · dag</label>
+        <select id="yogaDay2">
+          <option value="0">Måndag</option><option value="1">Tisdag</option><option value="2">Onsdag</option>
+          <option value="3">Torsdag</option><option value="4">Fredag</option><option value="5" selected>Lördag</option><option value="6">Söndag</option>
+        </select>
+      </div>
+      <div class="field schedule-slot" data-yoga-slot="3"><label>Yoga 3 · dag</label>
+        <select id="yogaDay3">
+          <option value="0">Måndag</option><option value="1">Tisdag</option><option value="2" selected>Onsdag</option>
+          <option value="3">Torsdag</option><option value="4">Fredag</option><option value="5">Lördag</option><option value="6">Söndag</option>
+        </select>
+      </div>
+      <div class="field"><label>Fas</label>
+        <select id="planPhase">
+      <option value="auto" selected>Auto · Coach föreslår</option>
+      <option value="base">Base · aerob bas/robusthet</option>
+      <option value="build">Build · progressiv volym</option>
+      <option value="specific">Specific · loppkrav</option>
+      <option value="peak">Peak · hög specificitet</option>
+      <option value="taper">Taper · minska volym</option>
+      <option value="recovery">Recovery · återhämtning</option>
+    </select>
+      </div>
+      <div class="field"><label>Långpassdag</label>
+        <select id="longDay"><option value="6">Lördag</option><option value="0">Söndag</option></select>
+      </div>
+    </div>
+    <div class="small strength-mode-note">Veckorytmen är nu helt konfigurerbar: 0–3 gympass (A/B/C) och 0–3 yogapass med valfria veckodagar. Yoga behandlas som återhämtning/stretch, inte som primär styrkebelastning.</div>
+    <div class="small pairing-mode-note">Intervals-parning: sporttyp + planerad tid + dynamisk load från din senaste träningshistorik skickas med. Detta minskar risken för dubbla planerade/genomförda pass.</div>
+    <div class="plan-actions">
+      <button id="generatePlan" disabled>Skapa 4-veckorsutkast</button>
+      <button id="fetchPlan" class="secondary" disabled>Läs in 4 veckor från Intervals</button>
+      <button id="pushWeek1" class="good" disabled>Publicera aktiv vecka</button>
+      <button id="pushAll4" class="secondary" disabled>Publicera alla 4 veckor</button>
+      <button id="clearPlan" class="secondary">Rensa lokal plan</button>
+    </div>
+    <div id="planMsg" class="notice">Planverktyget arbetar lokalt tills du uttryckligen publicerar. Vecka 2–4 är alltid preliminära.</div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel wide4">
+    <h2>Baseline för planering</h2>
+    <div class="kpis">
+      <div class="mini"><div id="baseWeeklyKm" class="v">—</div><div class="l">km/vecka · 28d</div></div>
+      <div class="mini"><div id="baseWeeklyMin" class="v">—</div><div class="l">löpmin/vecka</div></div>
+      <div class="mini"><div id="baseLongMin" class="v">—</div><div class="l">längsta pass min</div></div>
+      <div class="mini"><div id="baseStrength" class="v">—</div><div class="l">styrka/vecka</div></div>
+      <div class="mini"><div id="baseYoga" class="v">—</div><div class="l">yoga/vecka</div></div>
+    </div>
+    <div id="planCoachNote" class="notice">Ingen baseline ännu.</div>
+  </section>
+
+  <section class="panel wide8 race-readiness-panel">
+    <div class="race-readiness-head">
+      <div>
+        <h2>Race Readiness · profil</h2>
+        <div class="small">Heuristisk profil – inte ett fysiologiskt test. Visar vad träningsplanen bör prioritera.</div>
+      </div>
+      <div><span id="readinessGoalName" class="small">—</span></div>
+    </div>
+    <div id="raceReadinessBars" class="readiness-bars"></div>
+    <div id="raceReadinessNote" class="notice">Lägg till/behåll ett A-lopp för race-specifik profil.</div>
+  </section>
+
+  <section class="panel wide4 strength-reference">
+    <h2>Styrkeupplägg</h2>
+    <div id="strengthReference" class="notice">Välj styrkemiljö ovan.</div>
+  </section>
+
+  <section class="panel wide8">
+    <h2>Planöversikt</h2>
+    <div id="planSummary" class="plan-summary"></div>
+    <div id="planCards" class="plan-cards"><div class="small">Ingen plan ännu.</div></div>
+    <div class="scroll plan-table-wrap">
+      <table>
+        <thead><tr><th>Datum</th><th>Status</th><th>Typ</th><th>Pass</th><th class="num">Min</th><th>Mål</th><th>Källa</th><th></th></tr></thead>
+        <tbody id="planRows"><tr><td colspan="8" class="small">Ingen plan ännu.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel full">
+    <h2>Lägg till eget pass</h2>
+    <div class="row">
+      <div class="field"><label>Datum</label><input id="customDate" type="date"></div>
+      <div class="field"><label>Typ</label><select id="customType"><option value="Run">Löpning</option><option value="TrailRun">Trail</option><option value="WeightTraining">Styrka</option><option value="NordicSki">Längdskidor</option><option value="Yoga">Yoga</option><option value="Hike">Vandring</option><option value="Rowing">Roddmaskin</option><option value="Ride">Inomhuscykel</option></select></div>
+      <div class="field"><label>Namn</label><input id="customName" placeholder="Eget pass"></div>
+      <div class="field"><label>Minuter</label><input id="customMins" type="number" min="5" max="360" value="45"></div>
+      <div><button id="addCustom" class="secondary">Spara lokalt</button></div>
+    </div>
+    <div class="small" style="margin-top:8px">När Intervals är anslutet publiceras och verifieras endast det här passet. Utan anslutning sparas det som lokalt utkast. Namn kan lämnas tomt — appen väljer ett standardnamn.</div>
+  </section>
+</div>
+</section>
+
+
+<section id="coachreview" class="tab">
+<div class="grid">
+
+  <section class="panel full coach-flow-hero">
+    <div class="command-eyebrow">COACH REVIEW</div>
+    <div id="coachFlowTitle" class="command-title">Tre steg · ett beslut</div>
+    <div id="coachFlowText" class="command-copy">Exportera data → låt ChatGPT analysera → importera CoachPlan → publicera från Plan.</div>
+    <div class="coach-steps-v2">
+      <div id="coachStep1" class="coach-step-v2 active"><b>1</b><span>Exportera snapshot</span></div>
+      <div id="coachStep2" class="coach-step-v2"><b>2</b><span>2 · Importera CoachPlan</span></div>
+      <div id="coachStep3" class="coach-step-v2"><b>3</b><span>Granska & publicera</span></div>
+    </div>
+    <div class="command-actions">
+      <button id="coachGoPlan" class="good" disabled>Öppna Plan & publicera</button>
+    </div>
+  </section>
+  <section class="panel wide6">
+    <h2>1. Exportera till ChatGPT</h2>
+    <p class="small">Exporterar <code>TC_Snap_yymmdd.json</code>. Filen innehåller träningsdata, dagliga hälsovärden i upp till 365 dagar och eventuellt lokalt loggat blodtryck. Dela den bara om du vill. Den ska inte importeras tillbaka direkt i appen.</p>
+    <div class="row">
+      <button id="exportSnapshot" disabled>1 · Exportera snapshot</button>
+      <button id="copyCoachPrompt" class="secondary" disabled>Kopiera instruktion</button>
+      <button id="tc3ShareSnapshot" class="secondary" disabled>Dela senaste snapshot</button>
+    </div>
+    <div id="snapshotMsg" class="notice">Anslut först.</div>
+  </section>
+
+  <section class="panel wide6">
+    <h2>2. Importera filen från ChatGPT</h2>
+    <p class="small">Efter analys får du tillbaka <code>CoachPlan.json</code>. Det är den filen som ska importeras här. Trail Coach känner automatiskt igen om du råkar välja Snapshot-filen.</p>
+    <div class="row">
+      <input id="coachPlanFile" type="file" accept=".json,application/json" style="max-width:360px">
+      <button id="importCoachPlan" class="good">2 · Importera CoachPlan</button>
+    </div>
+    <div id="coachImportMsg" class="notice">Väntar på CoachPlan från ChatGPT.</div>
+  </section>
+
+  <section class="panel full">
+    <h2>Coachbeslut</h2>
+    <div class="kpis four">
+      <div class="mini"><div id="coachDecision" class="v">—</div><div class="l">Beslut</div></div>
+      <div class="mini"><div id="coachWeek" class="v">—</div><div class="l">Gäller vecka</div></div>
+      <div class="mini"><div id="coachCompliance" class="v">—</div><div class="l">Genomförande</div></div>
+      <div class="mini"><div id="coachRisk" class="v">—</div><div class="l">Belastningssignal</div></div>
+    </div>
+    <div id="coachReason" class="notice">Ingen coachanalys importerad.</div>
+  </section>
+
+  <section class="panel full">
+    <h2>Veckovis adaptiv loop</h2>
+    <div class="coachbox">
+      <b>Intervals är kalendern.</b> Trail Coach analyserar och föreslår ändringar. När en CoachPlan är importerad
+      visas den som ett lokalt utkast. Först när du trycker <b>Publicera aktiv vecka</b> skrivs den till Intervals och
+      appen verifierar därefter att ändringen verkligen finns på servern.
+    </div>
+  </section>
+</div>
+</section>
+
+<section id="settings" class="tab">
+<div class="grid settings-grid">
+
+  <section class="panel full settings-card about-card">
+    <div class="settings-head">
+      <div><h2>Trail Coach</h2><div class="small">Appinformation</div></div>
+      <div class="version-big">v3.0.0</div>
+    </div>
+    <div class="about-grid">
+      <div><span>Version</span><strong id="appVersion">3.0.0</strong></div>
+      <div><span>Build</span><strong id="appBuild">2026-12-25</strong></div>
+      <div><span>Planeringsmodell</span><strong>Adaptiv veckoplan</strong></div>
+      <div><span>Kalender</span><strong>Intervals.icu</strong></div>
+    </div>
+    <div class="notice">3.0 · Hälsostudio, daglig historik, blodtryckslogg, veckovis rörelseöversikt och enklare PWA-arkitektur. Intervals-publicering verifieras före status PUBLISHED.</div>
+  </section>
+
+  <section class="panel full settings-card">
+    <div class="settings-head">
+      <div><h2>VO₂-referenser</h2><div class="small">Garmin är automatisk. Extern referens lagras bara lokalt på denna enhet.</div></div>
+      <div id="vo2RefSummary" class="training-status idle">—</div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Extern källa</label>
+        <select id="externalVo2Source">
+          <option value="">Ingen</option>
+          <option value="WHOOP">WHOOP</option>
+          <option value="Lab">Laboratorium</option>
+          <option value="Other">Annan</option>
+        </select>
+      </div>
+      <div class="field"><label>Extern VO₂max</label><input id="externalVo2Value" type="number" min="20" max="80" step="0.1" placeholder="t.ex. 46"></div>
+      <div><button id="saveVo2Ref" class="secondary">Spara referens</button></div>
+    </div>
+    <div id="vo2RefNote" class="notice">Trail Engine är huvudmåttet för hållbar aerob utveckling. Garmin/extern VO₂max används som separata referenser och ersätter inte varandra.</div>
+  </section>
+
+  <section class="panel full settings-card">
+    <div class="settings-head"><div><h2>Intervals.icu</h2><div class="small">Datakälla och automatisk synk</div></div><div class="status settings-status"><span class="dot" id="settingsDot"></span><span id="settingsStatus">Inte ansluten</span></div></div>
+    <div class="row">
+      <div class="field"><label>Personlig API-nyckel</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="API-nyckel från Developer Settings"><div class="keyhint" id="savedKeyHint">Ingen nyckel sparad på denna enhet.</div></div>
+      <div class="field"><label>Historik</label><select id="days"><option value="90">90 dagar</option><option value="180">180 dagar</option><option value="365" selected>365 dagar</option></select></div>
+      <div><button id="connect">Anslut & hämta</button></div>
+      <div><button id="disconnect" class="secondary">Koppla från</button></div>
+      <div><button id="forgetKey" class="secondary">Glöm sparad nyckel</button></div>
+    </div>
+    <div class="small" style="margin-top:9px">Basic Auth: användarnamn <code>API_KEY</code>. Nyckeln hårdkodas aldrig i appfilen.
+    <div class="switchrow">
+      <input id="rememberKey" type="checkbox" checked>
+      <label for="rememberKey" style="margin:0">Kom ihåg API-nyckeln på denna enhet och anslut automatiskt nästa gång</label>
+    </div>
+    <div class="switchrow">
+      <input id="autoRefresh" type="checkbox" checked>
+      <label for="autoRefresh" style="margin:0">Uppdatera automatiskt när appen öppnas eller återgår till förgrunden</label>
+    </div>
+    <div class="keyhint">När Trail Coach är öppen uppdateras data även periodiskt. iPhone tillåter inte tillförlitlig bakgrundshämtning när webbappen är helt stängd.</div>
+    <div class="keyhint">Nyckeln sparas i webbläsarens lokala lagring på denna enhet. Rensa webbplatsdata eller tryck “Glöm sparad nyckel” för att ta bort den.</div></div>
+    <div id="msg" class="notice">Redo. Trail Coach använder verifierad läs/skriv-synk mot Intervals.</div>
+    <div id="diag" class="notice" style="display:none"></div>
+    <div id="autoSyncStatus" class="notice">Automatisk uppdatering väntar på anslutning.</div>
+    <div id="installBox" class="notice installbox">
+      <b>Installera på iPhone:</b> öppna den här sidan i Safari → Dela → Lägg till på hemskärmen → slå på “Öppna som webbapp”.
+    </div>
+  </section>
+
+  <section class="panel full settings-card">
+    <details class="settings-details"><summary>Garmin-synk · test och verifiering</summary><div class="settings-detail-body">
+    <div class="row">
+      <div class="field"><label>Testdatum</label><input id="garminTestDate" type="date"></div>
+      <div class="field"><label>Testpass</label><input value="Garmin Sync Test · Lugn HR" disabled></div>
+      <div><button id="sendGarminTest" class="good" disabled>Skapa testpass i Intervals</button></div>
+      <div><button id="verifyGarminTest" class="secondary" disabled>Kontrollera i Intervals</button></div>
+    </div>
+    <div id="garminTestMsg" class="notice">Testet skapar ett enda strukturerat Run-pass: 10 min Z1 HR + 20 min Z2 HR + 5 min Z1 HR. Efter att Intervals har tagit emot det synkas det vidare till Garmin om “Upload planned workouts” är aktiverat i din Garmin-anslutning.</div>
+    <div style="height:12px"></div>
+    <div class="row">
+      <div class="field"><label>Styrketest</label><input value="Split squat → Enbens RDL → tåhävning" disabled></div>
+      <div><button id="sendGarminStrengthTest" class="secondary" disabled>Skapa styrketest</button></div>
+      <div><button id="verifyGarminStrengthTest" class="secondary" disabled>Kontrollera styrketest</button></div>
+    </div>
+    <div id="garminStrengthTestMsg" class="notice">Skapar ett WeightTraining-pass med övningsnamn och reps som textsteg. På Garmin går du vidare med LAP efter varje arbetssteg.</div>
+  </div></details></section>
+
+<div class="settings-data-grid">
+  <section class="panel full settings-card">
+    <h2>Intervals Activity API · värdefulla fält</h2>
+    <div class="small" style="margin-bottom:10px">Trail Coach använder Garmin-feedback som redan ligger i Intervals och läser full aktivitetsdetalj först när du öppnar ett pass.</div>
+    <div id="activityApiInventory" class="wellness-inventory"><div class="small">Hämta data för API-inventering.</div></div>
+    <div class="notice">RPE/Feel som anges på Garmin-klockan vid avslut kan följa FIT-filen till Intervals. Ändringar som görs först senare i Garmin Connect behöver däremot inte synkas tillbaka till Intervals.</div>
+  </section>
+
+  <section class="panel full settings-card">
+    <h2>Garmin / Intervals · wellnessfält</h2>
+    <div class="small" style="margin-bottom:10px">Trail Coach söker både kända standardfält och customFields. Sleep Quality, HRV SDNN, sömnpuls och valfria Body Battery-fält upptäcks automatiskt när Intervals faktiskt levererar dem.</div>
+    <div id="wellnessInventory" class="wellness-inventory"><div class="small">Anslut för att inspektera wellness-data.</div></div>
+    <div id="wellnessInventoryNote" class="notice">Readiness märks som “Intervals readiness”. Sömnpuls och Body Battery kan finnas i Intervals-modellen utan att Garmin faktiskt levererar dem på ditt konto.</div>
+  </section>
+
+  <section class="panel full settings-card">
+    <h2>Garmin → Intervals · datagranskning</h2>
+    <div class="small" style="margin-bottom:10px">Kontrollerar både kända Intervals-fält, råa API-fält och customFields så att nya Garmin-signaler inte missas när Intervals börjar leverera dem.</div>
+    <div id="healthDataDiagnostics" class="wellness-inventory"><div class="small">Anslut för diagnostik.</div></div>
+
+    <details class="settings-details" style="margin-top:10px">
+      <summary>Visa alla råa wellnessfält</summary>
+      <div class="settings-detail-body">
+        <div id="rawWellnessAudit" class="wellness-inventory"><div class="small">Ingen data.</div></div>
+      </div>
+    </details>
+
+    <details class="settings-details" style="margin-top:8px">
+      <summary>Visa activity customFields</summary>
+      <div class="settings-detail-body">
+        <div id="activityCustomAudit" class="wellness-inventory"><div class="small">Ingen custom activity-data.</div></div>
+      </div>
+    </details>
+    <div id="wellnessSelectedFields" class="notice">Intervals-profilens valda wellnessfält hämtas när API:t tillåter det.</div>
+  </section>
+
+  <section class="panel settings-card settings-data-actions">
+    <h2>Data & uppdatering</h2>
+    <div class="row">
+      <button id="exportData" disabled>Exportera full data</button>
+      <button id="refresh" class="secondary" disabled>Uppdatera all data</button>
+    </div>
+    <div class="notice">Exporten innehåller aktiviteter, wellness, aktuell lokal plan och hämtade kalenderhändelser. API-nyckeln inkluderas aldrig.</div>
+  </section>
+  <section class="panel settings-card settings-data-recent">
+    <details class="settings-details"><summary>Senaste aktiviteter</summary><div class="settings-detail-body">
+    <div class="scroll">
+      <table><thead><tr><th>Datum</th><th>Pass</th><th>Typ</th><th class="num">Tid</th><th class="num">Distans</th><th class="num">Höjd</th><th class="num">Load</th></tr></thead>
+      <tbody id="activityRows"><tr><td colspan="7" class="small">Ingen data.</td></tr></tbody></table>
+    </div>
+    </div></details>
+  </section>
+</div>
+
+</div>
+</section>
+</div>
+
+
+<dialog id="activityDetailDialog" class="activity-dialog">
+  <div class="activity-dialog-shell">
+    <div class="activity-dialog-head">
+      <div class="activity-dialog-title-wrap">
+        <div id="activityDetailDate" class="activity-dialog-date">—</div>
+        <h2 id="activityDetailTitle">Aktivitet</h2>
+        <div id="activityDetailType" class="small">—</div>
+      </div>
+      <button id="activityDetailClose" class="dialog-close secondary" type="button" aria-label="Stäng aktivitetsdetaljer"><span class="dialog-close-x" aria-hidden="true">×</span><span class="dialog-close-text">Stäng</span></button>
+    </div>
+    <div id="activityDetailBody" class="activity-dialog-body"></div>
+  </div>
+</dialog>
+
+<dialog id="plannedWorkoutDialog" class="activity-dialog">
+  <div class="activity-dialog-shell">
+    <div class="activity-dialog-head">
+      <div class="activity-dialog-title-wrap">
+        <div id="plannedWorkoutDate" class="activity-dialog-date">—</div>
+        <h2 id="plannedWorkoutTitle">Planerat pass</h2>
+        <div id="plannedWorkoutType" class="small">—</div>
+      </div>
+      <button id="plannedWorkoutClose" class="dialog-close secondary" type="button" aria-label="Stäng planerat pass"><span class="dialog-close-x" aria-hidden="true">×</span><span class="dialog-close-text">Stäng</span></button>
+    </div>
+    <div id="plannedWorkoutBody" class="activity-dialog-body"></div>
+  </div>
+</dialog>
+
+<script defer src="health.js?v=3.0.0"></script>
+<script defer src="app.js?v=3.0.0"></script>
+</body>
+</html>

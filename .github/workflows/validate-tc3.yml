@@ -1,0 +1,37 @@
+name: Trail Coach 3.0 quality gate
+on:
+  push:
+    branches: [main, 'release/3.0.0']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and regression tests
+        run: |
+          node --check app.js
+          node --check health.js
+          node --check sw.js
+          node --test tests/core.test.cjs
+      - name: Install WebKit test browser
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps webkit
+      - name: iPhone WebKit smoke and mock Intervals integration
+        run: node tests/browser.cjs
+      - name: Save synthetic-data iPhone screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trail-coach-3-iphone-preview
+          path: test-artifacts/*.png
+          if-no-files-found: ignore

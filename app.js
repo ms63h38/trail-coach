@@ -1,2112 +1,7 @@
-<!doctype html>
-<html lang="sv">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d0f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Trail Coach">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Trail Coach 2.3.1</title>
-<style>
-:root{
-  --bg:#0b0d0f;--panel:#12161a;--panel2:#171c21;--panel3:#0f1317;
-  --text:#f2f5f7;--muted:#8e9aa5;--line:#27313a;--good:#73e2a7;
-  --bad:#ff7b7b;--accent:#8fc7ff;--warn:#f4c95d;--purple:#c5a3ff
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 15% -20%,rgba(96,154,214,.15),transparent 32%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input,select,textarea{font:inherit}
-.app{max-width:1240px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px}
-h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;margin:0 0 6px}
-h2{font-size:18px;margin:0 0 14px}
-h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:0}
-p,.small{color:var(--muted)}
-.eyebrow{color:var(--accent);font-size:12px;font-weight:760;letter-spacing:.12em;text-transform:uppercase;margin-bottom:9px}
-.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%;background:#59636c}.dot.ok{background:var(--good)}
-
-.tabs{display:flex;gap:7px;margin:0 0 14px;overflow:auto;padding-bottom:2px}
-.tabbtn{background:#151a1f;color:var(--muted);border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-weight:700;cursor:pointer;white-space:nowrap}
-.tabbtn.active{background:var(--text);color:#0b0d0f;border-color:var(--text)}
-.tab{display:none}.tab.active{display:block}
-
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
-.panel{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.006)),var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
-.connect{grid-column:span 12}.metric{grid-column:span 3;min-height:128px}.wide8{grid-column:span 8}.wide7{grid-column:span 7}.wide6{grid-column:span 6}.wide5{grid-column:span 5}.wide4{grid-column:span 4}.full{grid-column:span 12}
-.metric .value{font-size:37px;font-weight:760;letter-spacing:-.04em;margin-top:12px}
-.metric .sub{color:var(--muted);font-size:12px;margin-top:4px}
-
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.field{flex:1 1 175px}
-label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
-input,select,textarea{width:100%;background:#0d1115;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-height:44px;outline:none;font-size:16px}
-input:focus,select:focus,textarea:focus{border-color:#5c7c9c;box-shadow:0 0 0 3px rgba(111,166,220,.11)}
-textarea{min-height:115px;resize:vertical}
-button{border:0;border-radius:11px;padding:11px 14px;min-height:44px;cursor:pointer;font-weight:740;background:var(--text);color:#0b0d0f;-webkit-tap-highlight-color:transparent}
-button.secondary{background:#202831;color:var(--text);border:1px solid var(--line)}
-button.good{background:#bff3d4;color:#102317}
-button.danger{background:#3b2020;color:#ffd0d0;border:1px solid #613535}
-button:disabled{opacity:.42;cursor:not-allowed}
-
-.notice{margin-top:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--muted);font-size:13px;white-space:pre-wrap;line-height:1.42}
-.notice.ok{color:#bff3d4;border-color:#315745}.notice.err{color:#ffc0c0;border-color:#6c3434}.notice.warn{color:#ffe5a3;border-color:#69572c}
-code{background:#0d1115;padding:2px 5px;border-radius:6px;color:#cfe6ff}
-
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.kpis.four{grid-template-columns:repeat(4,1fr)}
-.mini{background:var(--panel2);padding:12px;border-radius:13px;border:1px solid var(--line)}
-.mini .v{font-size:23px;font-weight:750;letter-spacing:-.02em}.mini .l{font-size:11px;color:var(--muted);margin-top:3px}
-.mini .delta{font-size:11px;margin-top:5px}.positive{color:var(--good)}.negative{color:var(--bad)}
-
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px 8px;border-bottom:1px solid rgba(39,49,58,.75);text-align:left;vertical-align:top}
-th{color:var(--muted);font-weight:650;position:sticky;top:0;background:var(--panel);z-index:1}
-.num{text-align:right}.scroll{overflow:auto;max-height:480px}
-.badge{display:inline-flex;background:#202831;border-radius:99px;padding:4px 7px;font-size:11px;color:#cbd4dd}
-.badge.run{color:#cfe6ff}.badge.strength{color:#e5d4ff}.badge.ski{color:#c8f4ee}.badge.recovery{color:#d4ecd4}
-.planrow input{padding:7px 8px;min-width:86px}
-.planrow .dateinput{min-width:132px}
-.planrow .minsinput{width:75px;min-width:75px}
-
-.chartwrap{height:230px;position:relative}
-svg{width:100%;height:100%;overflow:visible}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:7px}
-.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
-.zonebar{height:26px;border-radius:9px;overflow:hidden;display:flex;background:#0d1115;border:1px solid var(--line)}
-.zonebar span{height:100%;min-width:0}
-.zonelegend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:11px;color:var(--muted)}
-.zonelegend b{color:var(--text);font-weight:700}
-
-.weekcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.weekcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
-.weekcard .weektitle{font-weight:760;margin-bottom:7px}
-.weekcard .weekstat{font-size:12px;color:var(--muted);line-height:1.5}
-
-.coachbox{border-left:3px solid var(--accent);padding-left:12px;color:#d7e0e7;line-height:1.5}
-.plancontrols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.plancontrols .field{min-width:0}
-.plan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.plan-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.plan-summary .mini{padding:10px}
-hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
-
-
-.installbox{display:none}
-.installbox.show{display:block}
-.switchrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.switchrow input[type="checkbox"]{width:20px;min-height:20px;height:20px;flex:0 0 auto}
-.keyhint{font-size:12px;color:var(--muted);margin-top:6px}
-@media(display-mode:standalone){.installbox{display:none!important}}
-
-@media(max-width:960px){
-  .metric{grid-column:span 6}.wide8,.wide7,.wide6,.wide5,.wide4{grid-column:span 12}
-  .kpis.four,.weekcards,.plancontrols,.plan-summary{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:560px){
-  header{flex-direction:column}.app{padding:14px 10px 42px}.metric{grid-column:span 12}
-  .kpis,.kpis.four,.weekcards,.plancontrols,.plan-summary,.zonelegend{grid-template-columns:1fr}
-  .panel{padding:15px}
-}
-
-/* v1.1 mobile-first app shell */
-.navicon{display:none}
-.settings-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.settings-head h2{margin:0 0 3px}
-.settings-details{border:0}
-.settings-details summary{cursor:pointer;font-weight:750;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between}
-.settings-details summary::-webkit-details-marker{display:none}
-.settings-details summary:after{content:"›";font-size:24px;color:var(--muted);transform:rotate(90deg);transition:.15s ease}
-.settings-details[open] summary:after{transform:rotate(-90deg)}
-.settings-detail-body{padding-top:12px;border-top:1px solid var(--line)}
-.plan-cards{display:none}
-.mobile-only{display:none}
-
-@media(max-width:560px){
-  body{background:var(--bg)}
-  .app{
-    padding:calc(10px + env(safe-area-inset-top)) 10px calc(86px + env(safe-area-inset-bottom));
-  }
-  header{
-    flex-direction:row;
-    align-items:center;
-    margin-bottom:10px;
-    gap:8px;
-  }
-  header .eyebrow{display:none}
-  header p{display:none}
-  h1{font-size:25px;line-height:1.05;margin:0;letter-spacing:-.035em}
-  h2{font-size:17px;margin-bottom:12px}
-  .status{font-size:11px;margin-left:auto}
-  .dot{width:8px;height:8px}
-
-  /* Garmin/Bevel-inspired bottom navigation */
-  .tabs{
-    position:fixed;
-    z-index:100;
-    left:0;right:0;bottom:0;
-    margin:0;
-    height:calc(64px + env(safe-area-inset-bottom));
-    padding:6px 5px env(safe-area-inset-bottom);
-    display:grid;
-    grid-template-columns:repeat(5,1fr);
-    gap:0;
-    overflow:visible;
-    background:rgba(15,19,23,.94);
-    backdrop-filter:blur(18px);
-    -webkit-backdrop-filter:blur(18px);
-    border-top:1px solid rgba(255,255,255,.09);
-  }
-  .tabbtn{
-    min-width:0;
-    min-height:52px;
-    border:0;
-    background:transparent;
-    border-radius:12px;
-    padding:4px 1px;
-    color:var(--muted);
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    gap:2px;
-    font-size:10px;
-    font-weight:650;
-  }
-  .tabbtn.active{background:transparent;color:var(--text);border:0}
-  .navicon{display:block;font-size:20px;line-height:20px;font-weight:500}
-  .navlabel{display:block;max-width:72px;overflow:hidden;text-overflow:ellipsis}
-
-  .grid{gap:10px}
-  .panel{padding:13px;border-radius:16px}
-  .metric{
-    grid-column:span 6;
-    min-height:104px;
-    padding:13px;
-  }
-  .metric .value{font-size:31px;margin-top:9px}
-  .metric .sub{font-size:10px;line-height:1.25}
-  .wide8,.wide7,.wide6,.wide5,.wide4,.full{grid-column:span 12}
-
-  /* Keep useful summaries dense instead of one card per row */
-  .kpis,.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .mini{padding:10px;border-radius:12px;min-width:0}
-  .mini .v{font-size:21px}
-  .mini .l{font-size:10px;line-height:1.25}
-  .weekcards,.plan-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .plancontrols{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .zonelegend{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chartwrap{height:185px}
-  .legend{font-size:10px;gap:10px}
-  .notice{font-size:12px;padding:9px 10px}
-  .coachbox{font-size:13px}
-
-  /* Mobile plan: cards, not a desktop-width table */
-  .plan-table-wrap{display:none}
-  .plan-cards{display:grid;gap:9px;margin-top:10px}
-  .plan-mobile-card{
-    background:var(--panel2);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:11px;
-  }
-  .plan-mobile-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .plan-mobile-date{font-size:12px;color:var(--muted)}
-  .plan-mobile-status{font-size:10px;font-weight:760;text-transform:uppercase;letter-spacing:.06em}
-  .plan-mobile-name{font-size:15px;font-weight:750;margin:2px 0 7px}
-  .plan-mobile-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
-  .plan-mobile-actions{display:flex;justify-content:flex-end;margin-top:9px}
-  .plan-mobile-actions button{min-height:34px;padding:5px 10px;font-size:12px}
-
-  .plan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .plan-actions button{width:100%}
-  #generatePlan,#pushWeek1{grid-column:span 2}
-
-  /* Settings should feel separate and quieter */
-  .settings-grid{gap:10px}
-  #settings .settings-card{padding:14px}
-  #settings .row{display:grid;grid-template-columns:1fr;gap:9px;align-items:stretch}
-  #settings .row > div,#settings .row > .field{width:100%;flex:auto}
-  #settings .row button{width:100%}
-  .settings-head{align-items:flex-start}
-  .settings-status{margin-top:2px}
-
-  /* Avoid giant activity tables on phone */
-  #settings .scroll{max-height:330px}
-  #settings table{font-size:11px;min-width:650px}
-
-  /* Coach review remains readable */
-  #coachreview .row{align-items:stretch}
-  #coachreview .row button{flex:1 1 150px}
-
-  /* Inputs */
-  input,select,textarea{font-size:16px}
-}
-
-
-/* v1.3 settings scaling */
-.settings-data-grid{
-  grid-column:1 / -1;
-  width:100%;
-  min-width:0;
-  display:grid;
-  grid-template-columns:repeat(12,minmax(0,1fr));
-  gap:12px;
-}
-.settings-data-actions{grid-column:span 5;min-width:0}
-.settings-data-recent{grid-column:span 7;min-width:0}
-#settings .settings-card{min-width:0}
-#settings .row{min-width:0}
-#settings .field{min-width:0}
-#settings input,#settings select{min-width:0}
-
-/* v1.3 28-day activity feed */
-.activity28-head{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:16px;
-  margin-bottom:12px;
-}
-.activity28-head h2{margin-bottom:4px}
-.activity-count{
-  flex:0 0 auto;
-  min-width:44px;
-  height:36px;
-  padding:0 11px;
-  border:1px solid var(--line);
-  border-radius:18px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:13px;
-  font-weight:800;
-  background:var(--panel2);
-}
-.activity-list28{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-}
-.activity-feed-item{
-  width:100%;
-  min-width:0;
-  min-height:88px;
-  padding:11px 12px;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:var(--panel2);
-  color:var(--text);
-  text-align:left;
-  display:grid;
-  grid-template-columns:1fr auto;
-  grid-template-areas:
-    "date load"
-    "name arrow"
-    "meta arrow";
-  gap:3px 10px;
-  cursor:pointer;
-}
-.activity-feed-item:hover{border-color:#45515d}
-.activity-feed-item:focus-visible{outline:2px solid var(--text);outline-offset:2px}
-.activity-feed-date{grid-area:date;font-size:11px;color:var(--muted)}
-.activity-feed-load{grid-area:load;font-size:11px;color:var(--muted);white-space:nowrap}
-.activity-feed-name{
-  grid-area:name;
-  font-size:14px;
-  line-height:1.28;
-  font-weight:780;
-  min-width:0;
-  overflow:visible;
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-.activity-feed-meta{
-  grid-area:meta;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  min-width:0;
-  color:var(--muted);
-  font-size:11px;
-  overflow:visible;
-  white-space:normal;
-  flex-wrap:wrap;
-}
-.activity-feed-arrow{
-  grid-area:arrow;
-  align-self:center;
-  font-size:22px;
-  font-weight:400;
-  color:var(--muted);
-}
-.activity-type-dot{
-  width:7px;height:7px;border-radius:50%;background:var(--muted);flex:0 0 auto
-}
-.activity-type-dot.run{background:#8fc7ff}
-.activity-type-dot.hike{background:#73e2a7}
-.activity-type-dot.yoga{background:#c7a8ff}
-.activity-type-dot.strength{background:#f4c95d}
-.activity-type-dot.ski{background:#9ce3ef}
-
-/* Activity details */
-.activity-dialog{
-  width:min(680px,calc(100% - 32px));
-  max-height:88%;
-  margin:auto;
-  padding:0;
-  border:1px solid var(--line);
-  border-radius:20px;
-  background:var(--panel);
-  color:var(--text);
-  overflow:hidden;
-}
-.activity-dialog::backdrop{
-  background:rgba(0,0,0,.66);
-  backdrop-filter:blur(5px);
-  -webkit-backdrop-filter:blur(5px);
-}
-.activity-dialog-shell{display:flex;flex-direction:column;max-height:88vh}
-.activity-dialog-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:14px;
-  padding:17px 18px 13px;
-  border-bottom:1px solid var(--line);
-}
-.activity-dialog-title-wrap{min-width:0}
-.activity-dialog-head h2{
-  margin:3px 0;
-  font-size:22px;
-  line-height:1.15;
-  overflow-wrap:anywhere;
-}
-.activity-dialog-date{font-size:11px;color:var(--muted);font-weight:700}
-.dialog-close{flex:0 0 auto;min-height:38px;padding:7px 11px}
-.activity-dialog-body{
-  padding:15px 18px 20px;
-  overflow:auto;
-  -webkit-overflow-scrolling:touch;
-}
-.activity-detail-hero{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px;
-  margin-bottom:12px;
-}
-.activity-stat{
-  min-width:0;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:10px;
-}
-.activity-stat .av{font-size:19px;font-weight:820;line-height:1.1;overflow-wrap:anywhere}
-.activity-stat .al{font-size:10px;color:var(--muted);margin-top:4px}
-.activity-detail-section{margin-top:14px}
-.activity-detail-section h3{
-  margin:0 0 8px;
-  font-size:12px;
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  color:var(--muted);
-}
-.activity-detail-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:7px;
-}
-.activity-detail-row{
-  min-width:0;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:8px 9px;
-  border-bottom:1px solid var(--line);
-  font-size:12px;
-}
-.activity-detail-row span:first-child{color:var(--muted)}
-.activity-detail-row strong{text-align:right;overflow-wrap:anywhere}
-.activity-zones{display:grid;gap:7px}
-.activity-zone-row{
-  display:grid;
-  grid-template-columns:34px 1fr 66px;
-  align-items:center;
-  gap:8px;
-  font-size:11px;
-}
-.activity-zone-track{
-  height:7px;border-radius:5px;background:#273039;overflow:hidden
-}
-.activity-zone-fill{height:100%;border-radius:5px;background:#8fc7ff}
-.activity-zone-value{text-align:right;color:var(--muted)}
-.activity-raw-note{font-size:11px;color:var(--muted);line-height:1.45}
-
-@media(max-width:900px){
-  .settings-data-actions,.settings-data-recent{grid-column:span 12}
-}
-@media(max-width:560px){
-  .settings-data-grid{gap:10px}
-  #settings .settings-card{width:100%;max-width:100%}
-  #settings .settings-data-actions,
-  #settings .settings-data-recent{grid-column:1 / -1}
-  #settings .settings-data-actions .row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-  }
-  #settings .settings-data-actions .row button{width:100%}
-
-  .activity28-panel{padding:13px}
-  .activity28-head{gap:10px}
-  .activity-list28{grid-template-columns:1fr;gap:7px}
-  .activity-feed-item{min-height:82px;padding:10px 11px}
-  .activity-feed-name{font-size:14px}
-
-  .activity-dialog{
-    width:calc(100% - 16px);
-    max-height:calc(100% - 24px);
-    margin:auto 8px 8px;
-    border-radius:20px 20px 14px 14px;
-  }
-  .activity-dialog-shell{max-height:calc(100vh - 24px)}
-  .activity-dialog-head{padding:14px 13px 11px}
-  .activity-dialog-head h2{font-size:19px}
-  .activity-dialog-body{padding:12px 13px calc(18px + env(safe-area-inset-bottom))}
-  .activity-detail-hero{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .activity-detail-grid{grid-template-columns:1fr}
-  .activity-zone-row{grid-template-columns:30px 1fr 58px}
-}
-
-
-/* v1.4 — iOS activity modal fix */
-.activity-dialog-head{
-  position:sticky;
-  top:0;
-  z-index:5;
-  background:var(--panel);
-}
-.dialog-close{
-  position:sticky;
-  top:0;
-  z-index:7;
-  align-self:flex-start;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  white-space:nowrap;
-}
-.dialog-close-x{
-  display:none;
-  font-size:24px;
-  line-height:1;
-  font-weight:500;
-}
-
-@media(max-width:560px){
-  .activity-dialog{
-    position:fixed;
-    inset:max(8px,env(safe-area-inset-top))
-          8px
-          max(8px,env(safe-area-inset-bottom))
-          8px;
-    width:auto;
-    height:auto;
-    max-width:none;
-    max-height:none;
-    margin:0;
-    border-radius:18px;
-    overflow:hidden;
-  }
-  .activity-dialog-shell{
-    height:100%;
-    max-height:none;
-    min-height:0;
-  }
-  .activity-dialog-head{
-    flex:0 0 auto;
-    padding:
-      12px
-      12px
-      10px
-      13px;
-    min-height:58px;
-    box-sizing:border-box;
-  }
-  .activity-dialog-title-wrap{
-    padding-right:4px;
-  }
-  .activity-dialog-body{
-    flex:1 1 auto;
-    min-height:0;
-    overflow-y:auto;
-    overscroll-behavior:contain;
-    -webkit-overflow-scrolling:touch;
-    padding:12px 13px calc(18px + env(safe-area-inset-bottom));
-  }
-  .dialog-close{
-    position:sticky;
-    top:0;
-    flex:0 0 44px;
-    width:44px;
-    height:44px;
-    min-height:44px;
-    padding:0;
-    border-radius:50%;
-    margin:0;
-  }
-  .dialog-close-x{display:block}
-  .dialog-close-text{display:none}
-}
-
-
-/* v1.4 Health / Recovery */
-.recovery-head{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px
-}
-.recovery-head h2{margin:0 0 3px}
-.recovery-badge{
-  min-height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:850;
-  text-transform:uppercase;letter-spacing:.06em;background:var(--panel2)
-}
-.recovery-badge.green{border-color:#315c49;color:#73e2a7}
-.recovery-badge.amber{border-color:#665727;color:#f4c95d}
-.recovery-badge.red{border-color:#6b3838;color:#ff9b9b}
-.recovery-score-row{
-  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
-  padding:9px 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px
-}
-.recovery-score{font-size:38px;line-height:1;font-weight:850;letter-spacing:-.04em}
-.recovery-coverage{font-size:11px;color:var(--muted);text-align:right}
-.recovery-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-.health-metric.missing{display:none}
-.metric-base{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.25}
-.health-disclaimer{font-size:10px;color:var(--muted);line-height:1.4;margin-top:8px}
-.health-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.health-table{min-width:520px}
-.health-table td,.health-table th{padding:8px 7px}
-.health-table .health-name{font-weight:700}
-.health-table .health-missing{color:var(--muted)}
-.wellness-inventory{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px
-}
-.wellness-field-card{
-  min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)
-}
-.wellness-field-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.wellness-field-name{font-size:12px;font-weight:780;min-width:0}
-.wellness-field-status{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.wellness-field-status.ok{color:#73e2a7}
-.wellness-field-meta{font-size:9px;color:var(--muted);margin-top:5px;line-height:1.3;overflow-wrap:anywhere}
-@media(max-width:900px){
-  .wellness-inventory{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:560px){
-  .recovery-score{font-size:34px}
-  .recovery-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .recovery-panel .mini{padding:9px}
-  .recovery-panel .mini .v{font-size:20px}
-  .wellness-inventory{grid-template-columns:1fr}
-}
-
-
-/* v1.4.1 automatic refresh */
-.header-sync{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.last-updated{font-size:10px;color:var(--muted);white-space:nowrap}
-.sync-live{color:#73e2a7}
-.sync-refreshing{color:#f4c95d}
-@media(max-width:560px){
-  .header-sync{margin-left:auto}
-  .header-sync .status{margin-left:0}
-  .last-updated{font-size:9px}
-}
-
-
-/* v1.5 Goal / Phase / Check-in / activity feedback */
-.checkin-head,.goal-phase-head,.race-readiness-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px
-}
-.checkin-head h2,.goal-phase-head h2,.race-readiness-head h2{margin:0 0 3px}
-.checkin-saved,.phase-badge{
-  flex:0 0 auto;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:15px;
-  display:flex;align-items:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--panel2)
-}
-.checkin-saved.ok{color:#73e2a7;border-color:#315c49}
-.checkin-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.checkin-actions{margin-top:8px;align-items:flex-end}
-.checkin-note{flex:1 1 420px}
-
-.phase-badge.base{color:#8fc7ff}.phase-badge.build{color:#73e2a7}.phase-badge.specific{color:#f4c95d}
-.phase-badge.peak{color:#ffb07c}.phase-badge.taper{color:#c7a8ff}.phase-badge.recovery{color:#9ce3ef}.phase-badge.race{color:#ff9b9b}
-.phase-overview{
-  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:12px;
-  padding:12px;border:1px solid var(--line);background:var(--panel2);border-radius:14px;margin-bottom:12px
-}
-.phase-name{font-size:30px;font-weight:850;letter-spacing:-.04em;text-transform:uppercase;margin-bottom:4px}
-.phase-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.phase-stats>div{padding:9px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
-.phase-stats strong{display:block;font-size:18px;line-height:1.1}
-.phase-stats span{display:block;font-size:9px;color:var(--muted);margin-top:4px}
-.race-goal-list{display:grid;gap:7px;margin-bottom:10px}
-.race-goal{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;
-  padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)
-}
-.goal-priority{
-  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--line);font-weight:850
-}
-.goal-priority.A{color:#73e2a7;border-color:#315c49}.goal-priority.B{color:#f4c95d}.goal-priority.C{color:var(--muted)}
-.race-goal-name{font-size:13px;font-weight:780}
-.race-goal-meta{font-size:10px;color:var(--muted);margin-top:2px}
-.race-goal-actions{display:flex;gap:6px}
-.race-goal-actions button{min-height:34px;padding:5px 9px;font-size:11px}
-.goal-editor{border-top:1px solid var(--line);padding-top:8px}
-.goal-editor summary{cursor:pointer;font-size:12px;font-weight:750;min-height:38px;display:flex;align-items:center}
-.goal-editor-body{padding-top:8px}
-.goal-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
-
-.readiness-bars{display:grid;gap:8px}
-.readiness-row{display:grid;grid-template-columns:150px 1fr 46px;gap:10px;align-items:center;font-size:11px}
-.readiness-label{font-weight:700}
-.readiness-track{height:8px;background:#273039;border-radius:5px;overflow:hidden}
-.readiness-fill{height:100%;background:#8fc7ff;border-radius:5px}
-.readiness-value{text-align:right;color:var(--muted)}
-
-.api-feedback-chip{
-  display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--line);
-  border-radius:9px;font-size:9px;color:var(--muted);background:var(--panel)
-}
-.activity-feedback-summary{
-  display:flex;gap:6px;flex-wrap:wrap;margin-top:5px
-}
-.activity-detail-feedback{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px
-}
-.interval-list{display:grid;gap:6px}
-.interval-row{
-  display:grid;grid-template-columns:minmax(78px,auto) minmax(0,1fr) auto;gap:8px;align-items:start;
-  padding:8px;border-bottom:1px solid var(--line);font-size:11px
-}
-.interval-type{font-weight:800;color:var(--muted);white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-.interval-main{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
-.interval-meta{text-align:right;color:var(--muted);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-.activity-note-box{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12px;white-space:pre-wrap}
-
-@media(max-width:900px){
-  .checkin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .goal-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .phase-overview{grid-template-columns:1fr}
-}
-@media(max-width:560px){
-  .checkin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .checkin-actions{display:grid;grid-template-columns:1fr}
-  .goal-form-grid{grid-template-columns:1fr 1fr}
-  .phase-name{font-size:26px}
-  .phase-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .phase-stats strong{font-size:15px}
-  .race-goal{grid-template-columns:auto minmax(0,1fr)}
-  .race-goal-actions{grid-column:1 / -1;justify-content:flex-end}
-  .readiness-row{grid-template-columns:105px 1fr 38px;gap:7px}
-  .activity-detail-feedback{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
-
-/* v1.5.1 — responsive text/layout audit */
-
-/* Never let grid/flex children force their parent wider than the viewport. */
-*,*::before,*::after{box-sizing:border-box}
-.grid>*,
-.row>*,
-.panel>*,
-.kpis>*,
-.weekcards>*,
-.plancontrols>*,
-.plan-summary>*,
-.settings-data-grid>*,
-.checkin-grid>*,
-.goal-form-grid>*,
-.phase-overview>*,
-.phase-stats>*,
-.race-goal>*,
-.activity-list28>*,
-.activity-detail-hero>*,
-.activity-detail-grid>*,
-.activity-detail-feedback>*,
-.wellness-inventory>*{
-  min-width:0;
-}
-
-/* User-facing prose and labels should wrap instead of being clipped. */
-h1,h2,h3,p,label,.small,.notice,.coachbox,
-.metric-base,.health-disclaimer,.wellness-field-name,.wellness-field-meta,
-.race-goal-name,.race-goal-meta,.phase-main,.readiness-label,
-.activity-detail-row span,.activity-detail-row strong,
-.activity-note-box,.activity-raw-note,.plan-mobile-name{
-  overflow-wrap:anywhere;
-  word-break:normal;
-}
-
-/* Buttons may wrap on narrow screens instead of overflowing. */
-button{
-  max-width:100%;
-  white-space:normal;
-  overflow-wrap:anywhere;
-  line-height:1.15;
-}
-input,select,textarea{max-width:100%;min-width:0}
-
-/* 28-day activity list: show full names/metadata. */
-.activity-feed-item{
-  grid-template-columns:minmax(0,1fr) auto;
-  grid-template-areas:
-    "date load"
-    "name name"
-    "meta arrow";
-}
-.activity-feed-name{
-  white-space:normal;
-  overflow:visible;
-  text-overflow:clip;
-  overflow-wrap:anywhere;
-  line-height:1.28;
-}
-.activity-feed-meta{
-  white-space:normal;
-  overflow:visible;
-  flex-wrap:wrap;
-  line-height:1.3;
-}
-.activity-feed-load{align-self:start}
-
-/* Activity detail: never clip metric values. */
-.activity-stat .av{
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-.activity-detail-row strong{
-  min-width:0;
-  max-width:62%;
-}
-.activity-zone-value{
-  white-space:normal;
-  line-height:1.2;
-}
-
-/* Intervals/laps: RECOVERY/WORK must have enough room.
-   Desktop keeps load on the right; mobile moves it under the interval summary. */
-.interval-row{
-  grid-template-columns:minmax(78px,auto) minmax(0,1fr) auto;
-  align-items:start;
-}
-.interval-type{
-  min-width:0;
-  white-space:normal;
-  overflow-wrap:anywhere;
-  line-height:1.2;
-}
-.interval-main{
-  min-width:0;
-  white-space:normal;
-  overflow-wrap:anywhere;
-  line-height:1.3;
-}
-.interval-meta{
-  min-width:0;
-  white-space:normal;
-  overflow-wrap:anywhere;
-  line-height:1.25;
-}
-
-/* Plan cards and goal cards */
-.plan-mobile-meta{white-space:normal;overflow-wrap:anywhere}
-.phase-stats strong,.phase-stats span{overflow-wrap:anywhere}
-.goal-priority{flex-shrink:0}
-
-/* Desktop/table content is allowed to scroll rather than clip. */
-.scroll,.health-table-wrap{
-  max-width:100%;
-  overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
-}
-
-@media(max-width:560px){
-  .activity-feed-item{
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:
-      "date load"
-      "name name"
-      "meta arrow";
-  }
-
-  .interval-row{
-    grid-template-columns:minmax(76px,auto) minmax(0,1fr);
-    grid-template-areas:
-      "itype imain"
-      "itype imeta";
-    gap:4px 9px;
-    padding:9px 4px;
-  }
-  .interval-type{grid-area:itype}
-  .interval-main{grid-area:imain}
-  .interval-meta{
-    grid-area:imeta;
-    text-align:left;
-    color:var(--muted);
-  }
-
-  .activity-detail-row{
-    align-items:flex-start;
-  }
-  .activity-detail-row strong{
-    max-width:58%;
-  }
-
-  /* Forms become less dense on an iPhone. */
-  .goal-form-grid{grid-template-columns:1fr}
-  .phase-stats{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-  .phase-stats>div{padding:8px 6px}
-  .phase-stats strong{font-size:14px}
-  .phase-stats span{font-size:8px;line-height:1.25}
-
-  .checkin-grid{grid-template-columns:1fr 1fr}
-  .plancontrols{grid-template-columns:1fr 1fr}
-  .settings-data-actions .row{grid-template-columns:1fr 1fr}
-}
-
-/* Very narrow iPhone / zoomed text fallback. */
-@media(max-width:390px){
-  .plancontrols,
-  .settings-data-actions .row,
-  .checkin-grid{
-    grid-template-columns:1fr;
-  }
-  .phase-stats{
-    grid-template-columns:1fr;
-  }
-  .activity-detail-feedback,
-  .activity-detail-hero{
-    grid-template-columns:1fr 1fr;
-  }
-  .recovery-kpis{grid-template-columns:1fr 1fr}
-}
-
-/* Support enlarged iOS accessibility text without clipping. */
-@media(max-width:560px){
-  body{-webkit-text-size-adjust:100%}
-  .activity-dialog-title-wrap,
-  .activity-dialog-body,
-  .settings-card,
-  .goal-phase-panel,
-  .checkin-panel{
-    min-width:0;
-  }
-}
-
-
-/* v1.5.2 — Coach workflow + mobile rescheduling */
-.coach-file-kind{
-  display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:4px 8px;
-  border:1px solid var(--line);border-radius:10px;font-size:10px;color:var(--muted);background:var(--panel2)
-}
-.plan-mobile-date-editor{
-  display:flex;align-items:center;gap:6px;min-width:0
-}
-.plan-mobile-date-editor input[type="date"]{
-  width:auto;max-width:170px;min-height:36px;padding:5px 7px;font-size:12px;border-radius:9px
-}
-.plan-mobile-date-help{
-  font-size:9px;color:var(--muted);line-height:1.2;margin-top:3px
-}
-@media(max-width:560px){
-  .plan-mobile-top{
-    align-items:flex-start;
-  }
-  .plan-mobile-date-editor{
-    flex-direction:column;align-items:flex-start
-  }
-  .plan-mobile-date-editor input[type="date"]{
-    width:145px;max-width:100%
-  }
-}
-
-
-/* v1.5.3 — Garmin execution score distinction */
-.execution-score-note{
-  font-size:10px;color:var(--muted);line-height:1.4
-}
-
-
-/* v1.6 strength environment */
-.strength-mode-note{margin:8px 0 2px;line-height:1.35}
-.strength-reference .notice{margin-top:0;line-height:1.5}
-@media(max-width:560px){
-  #strengthMode{width:100%}
-}
-
-
-/* v1.6.3 wellness freshness + pairing */
-.health-metric.stale{
-  border-color:#665727;
-}
-.health-metric.stale .metric-base{
-  color:#f4c95d;
-}
-
-
-/* v1.6.3 Intervals pairing */
-.pairing-mode-note{margin:5px 0 2px;color:#a9b6c1;line-height:1.35}
-.pairing-load{font-size:9px;color:var(--good);margin-top:3px;white-space:normal}
-
-
-/* v1.6.4 — live Intervals week overview */
-.schedule-overview-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px
-}
-.schedule-overview-head h2{margin:0 0 3px}
-.schedule-kpis{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:9px
-}
-.schedule-legend{
-  display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:10px;color:var(--muted)
-}
-.schedule-legend span{display:inline-flex;align-items:center;gap:5px}
-.schedule-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#6d7781}
-.schedule-dot.done{background:#73e2a7}
-.schedule-dot.planned{background:#8fc7ff}
-.schedule-dot.paired{background:#9ce3ef}
-.schedule-dot.unpaired{background:#f4c95d}
-
-.schedule-week{
-  border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);margin-top:9px
-}
-.schedule-week-head{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 11px;border-bottom:1px solid var(--line)
-}
-.schedule-week-title{font-size:13px;font-weight:820}
-.schedule-week-meta{font-size:10px;color:var(--muted)}
-
-.schedule-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.schedule-day{
-  min-width:0;padding:9px 7px;border-right:1px solid var(--line);min-height:138px;background:var(--panel2)
-}
-.schedule-day:last-child{border-right:0}
-.schedule-day.today{box-shadow:inset 0 3px 0 #8fc7ff;background:rgba(143,199,255,.035)}
-.schedule-day.next7{background:rgba(115,226,167,.025)}
-.schedule-day.today.next7{background:rgba(143,199,255,.05)}
-.schedule-day-head{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:7px}
-.schedule-day-name{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
-.schedule-day-date{font-size:9px;color:var(--muted);white-space:nowrap}
-.schedule-day-empty{font-size:10px;color:var(--muted);line-height:1.35;padding-top:5px}
-
-.schedule-item{
-  border:1px solid var(--line);border-radius:10px;padding:7px;margin-top:6px;background:var(--panel)
-}
-.schedule-item.done{border-left:3px solid #73e2a7}
-.schedule-item.planned{border-left:3px solid #8fc7ff}
-.schedule-item.unpaired{border-left:3px solid #f4c95d}
-.schedule-item.paired{border-left:3px solid #9ce3ef}
-.schedule-item-top{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:3px
-}
-.schedule-item-status{
-  font-size:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:850;color:var(--muted)
-}
-.schedule-item-status.done{color:#73e2a7}
-.schedule-item-status.planned{color:#8fc7ff}
-.schedule-item-status.unpaired{color:#f4c95d}
-.schedule-item-status.paired{color:#9ce3ef}
-.schedule-item-name{
-  font-size:10px;font-weight:760;line-height:1.25;overflow-wrap:anywhere;margin-bottom:4px
-}
-.schedule-item-meta{
-  display:flex;flex-wrap:wrap;gap:4px 7px;font-size:9px;color:var(--muted);line-height:1.25
-}
-.schedule-item-plan{
-  margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);font-size:9px;color:var(--muted);line-height:1.3
-}
-
-@media(max-width:900px){
-  .schedule-days{grid-template-columns:1fr}
-  .schedule-day{
-    min-height:0;border-right:0;border-bottom:1px solid var(--line);
-    display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px
-  }
-  .schedule-day:last-child{border-bottom:0}
-  .schedule-day-head{display:block;margin:0}
-  .schedule-day-date{display:block;margin-top:2px}
-  .schedule-day-empty{padding:0;align-self:center}
-  .schedule-day-items{min-width:0}
-}
-@media(max-width:560px){
-  .schedule-overview-head{align-items:stretch}
-  .schedule-overview-head button{flex:0 0 auto}
-  .schedule-kpis{grid-template-columns:1fr 1fr}
-  .schedule-day{grid-template-columns:68px minmax(0,1fr);padding:9px}
-}
-
-
-/* v1.6.5 — pairing candidates + planned workout detail */
-.schedule-dot.candidate{background:#f4c95d}
-.schedule-item.candidate{border-left:3px solid #f4c95d}
-.schedule-item-status.candidate{color:#f4c95d}
-.schedule-clickable{cursor:pointer}
-.schedule-clickable:hover{border-color:#647381}
-.schedule-clickable:focus-visible{outline:2px solid #8fc7ff;outline-offset:2px}
-.schedule-plan-link{
-  display:inline-flex;margin-left:5px;min-height:24px;padding:3px 7px;
-  font-size:9px;border-radius:7px;vertical-align:middle
-}
-.planned-steps{display:grid;gap:6px}
-.planned-step{
-  margin-left:calc(var(--indent,0) * 12px);
-  padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)
-}
-.planned-step.group{background:rgba(143,199,255,.035)}
-.planned-step-title{font-size:11px;font-weight:780;line-height:1.3;overflow-wrap:anywhere}
-.planned-step-meta{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3;overflow-wrap:anywhere}
-.planned-step-children{display:grid;gap:5px;margin-top:6px}
-
-
-/* v1.6.6 — complete wellness/raw field audit */
-.wellness-field-status.warn{
-  color:#f4c95d;
-  border-color:#665727;
-}
-
-
-/* Trail Coach 2.3.1 — clearer action hierarchy */
-.title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.title-row h1{margin:0}
-.version-pill{
-  display:inline-flex;align-items:center;min-height:25px;padding:0 8px;border-radius:999px;
-  background:rgba(143,199,255,.10);border:1px solid rgba(143,199,255,.25);
-  font-size:10px;font-weight:850;color:#a9d5ff;letter-spacing:.04em
-}
-.plan-command-center,.coach-flow-hero,.next-up-panel{
-  background:
-    radial-gradient(circle at 85% 0%,rgba(143,199,255,.10),transparent 34%),
-    linear-gradient(180deg,rgba(255,255,255,.025),transparent 55%),
-    var(--panel);
-  border-radius:20px;
-}
-.command-top,.next-up-head{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:14px
-}
-.command-eyebrow{
-  font-size:9px;font-weight:850;letter-spacing:.12em;color:var(--muted);margin-bottom:5px
-}
-.command-title,.next-up-title{
-  font-size:24px;line-height:1.08;font-weight:870;letter-spacing:-.035em
-}
-.command-copy{font-size:12px;color:var(--muted);margin-top:6px;max-width:720px;line-height:1.45}
-.command-badge{
-  flex:0 0 auto;min-height:30px;padding:0 10px;border-radius:999px;display:flex;align-items:center;
-  font-size:9px;font-weight:850;letter-spacing:.06em;border:1px solid var(--line)
-}
-.command-badge.ready{color:#73e2a7;border-color:#315c49;background:rgba(115,226,167,.06)}
-.command-badge.coach{color:#8fc7ff;border-color:#35526c;background:rgba(143,199,255,.07)}
-.command-badge.published{color:#9ce3ef;border-color:#37626a}
-.command-badge.idle{color:var(--muted)}
-.command-metrics{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 10px
-}
-.command-metrics>div,.about-grid>div{
-  border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(255,255,255,.018);min-width:0
-}
-.command-metrics strong,.about-grid strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.command-metrics span,.about-grid span{display:block;font-size:9px;color:var(--muted);margin-top:4px}
-.command-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.primary-cta{min-width:190px}
-.advanced-details>summary{
-  cursor:pointer;list-style:none;font-size:13px;font-weight:800;display:flex;align-items:center;min-height:38px
-}
-.advanced-details>summary::-webkit-details-marker{display:none}
-.advanced-details>summary::after{content:"Visa";margin-left:auto;font-size:9px;color:var(--muted)}
-.advanced-details[open]>summary::after{content:"Dölj"}
-.advanced-body{padding-top:10px;border-top:1px solid var(--line)}
-.coach-steps-v2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}
-.coach-step-v2{
-  border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;color:var(--muted)
-}
-.coach-step-v2 b{
-  width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--line);font-size:10px
-}
-.coach-step-v2 span{font-size:11px;font-weight:720}
-.coach-step-v2.active{color:var(--text);border-color:#35526c;background:rgba(143,199,255,.045)}
-.coach-step-v2.done{color:#73e2a7;border-color:#315c49}
-.next-up-title{font-size:18px}
-.about-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.version-big{font-size:20px;font-weight:850;color:#a9d5ff}
-.publish-checks{display:grid;gap:5px;margin-top:8px}
-.publish-check{font-size:10px;color:var(--muted)}
-.publish-check.ok{color:#73e2a7}.publish-check.err{color:#ff9b9b}.publish-check.warn{color:#f4c95d}
-
-@media(max-width:700px){
-  .command-top,.next-up-head{align-items:stretch}
-  .command-title{font-size:21px}
-  .command-metrics{grid-template-columns:1fr 1fr}
-  .coach-steps-v2{grid-template-columns:1fr}
-  .about-grid{grid-template-columns:1fr 1fr}
-  .primary-cta{width:100%}
-}
-
-
-/* Trail Coach 2.3.1 — shadcn/Tailwind-inspired visual language without framework dependency */
-:root{
-  --bg:#09090b;
-  --panel:#111318;
-  --panel2:#16191f;
-  --panel3:#0d0f13;
-  --text:#f4f4f5;
-  --muted:#8b919b;
-  --line:#282c33;
-  --good:#5ee6a8;
-  --bad:#ff6b78;
-  --accent:#80bfff;
-  --warn:#f6c653;
-  --purple:#b69cff;
-  --radius:14px;
-  --shadow:0 1px 2px rgba(0,0,0,.18),0 10px 28px rgba(0,0,0,.10);
-}
-body{
-  background:
-    radial-gradient(circle at 20% -10%,rgba(74,144,226,.08),transparent 28%),
-    var(--bg);
-  color:var(--text);
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
-}
-.app{max-width:1180px}
-header{
-  padding-bottom:13px;
-  border-bottom:1px solid rgba(255,255,255,.055);
-}
-h1{font-weight:720}
-h2{font-weight:680;letter-spacing:-.015em}
-h3{font-weight:650}
-.panel{
-  background:var(--panel);
-  border:1px solid rgba(255,255,255,.075);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-}
-.metric{
-  min-height:104px;
-  padding:15px;
-  background:#14171c;
-}
-.metric h3{font-size:10px;letter-spacing:.085em}
-.metric .value{font-size:31px;margin-top:9px;font-weight:680}
-.metric .sub{font-size:10px}
-.mini{
-  background:#161a20;
-  border-color:rgba(255,255,255,.075);
-  border-radius:12px;
-}
-button{
-  border-radius:10px;
-  font-weight:650;
-  box-shadow:none;
-}
-button.secondary{
-  background:#15191e;
-  border:1px solid rgba(255,255,255,.09);
-}
-button.secondary:hover{background:#1b2027}
-input,select,textarea{
-  background:#0d0f13;
-  border-color:rgba(255,255,255,.09);
-  border-radius:10px;
-}
-.notice{
-  background:rgba(255,255,255,.018);
-  border-color:rgba(255,255,255,.07);
-}
-.version-pill{
-  background:rgba(128,191,255,.08);
-  border-color:rgba(128,191,255,.20);
-  color:#9dceff;
-}
-.tabs .tabbtn{
-  border-radius:9px;
-  background:#111419;
-  border-color:rgba(255,255,255,.07);
-}
-.tabs .tabbtn.active{
-  background:#1d232b;
-  color:var(--text);
-  border-color:rgba(128,191,255,.26);
-}
-.recovery-panel{
-  background:
-    linear-gradient(180deg,rgba(94,230,168,.025),transparent 36%),
-    var(--panel);
-}
-.recovery-badge,.training-status{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:26px;padding:0 9px;border-radius:999px;
-  font-size:9px;font-weight:800;letter-spacing:.05em;
-  border:1px solid var(--line);white-space:nowrap;
-}
-.training-status.idle{color:var(--muted)}
-.training-status.planned{color:#9dceff;border-color:#35526c;background:rgba(128,191,255,.06)}
-.training-status.done{color:#7de7b3;border-color:#2d614b;background:rgba(94,230,168,.07)}
-.training-status.candidate{color:#f6cf69;border-color:#6c5b2d;background:rgba(246,198,83,.06)}
-
-.today-training-panel{
-  padding:17px;
-  background:
-    radial-gradient(circle at 90% 0%,rgba(128,191,255,.075),transparent 34%),
-    var(--panel);
-}
-.today-training-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-}
-.today-training-comparison{
-  margin-top:13px;
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-}
-.training-side{
-  background:#15191f;border:1px solid rgba(255,255,255,.065);
-  border-radius:11px;padding:11px;min-width:0;
-}
-.training-side.actual{border-color:rgba(94,230,168,.20)}
-.training-side-label{
-  font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px
-}
-.training-side-value{font-size:14px;font-weight:680;line-height:1.3}
-.training-side-meta{
-  display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:7px;
-  font-size:10px;color:var(--muted);line-height:1.35
-}
-.training-side-meta strong{color:var(--text);font-weight:650}
-.today-training-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.today-training-actions button{min-height:38px;padding:8px 11px;font-size:12px}
-.today-training-following{
-  margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.055);
-  font-size:10px;color:var(--muted)
-}
-.training-match-note{color:var(--warn)}
-.training-execution-good{color:var(--good)}
-.training-execution-mid{color:var(--warn)}
-.training-execution-low{color:var(--bad)}
-
-.command-title,.next-up-title{font-weight:700}
-.command-eyebrow{font-weight:700;color:#8c939d}
-.command-badge{font-weight:700}
-.plan-command-center,.coach-flow-hero{
-  background:
-    radial-gradient(circle at 90% 0%,rgba(128,191,255,.065),transparent 34%),
-    var(--panel);
-}
-.schedule-item,.planned-step,.wellness-field-card{
-  border-color:rgba(255,255,255,.07);
-  background:#14181e;
-}
-.activity-dialog-shell{
-  background:#101318;
-  border-color:rgba(255,255,255,.08);
-}
-.about-grid>div,.command-metrics>div{
-  background:#14181e;
-  border-color:rgba(255,255,255,.07);
-}
-@media(max-width:560px){
-  .panel{border-radius:14px}
-  .grid{gap:10px}
-  .metric{grid-column:span 3!important;min-height:102px;padding:12px}
-  .metric .value{font-size:25px}
-  .metric .sub{font-size:9px}
-  .today-training-comparison{grid-template-columns:1fr}
-  .today-training-actions button{flex:1 1 auto}
-}
-@media(max-width:430px){
-  .metric .value{font-size:23px}
-  .metric h3{font-size:9px}
-}
-
-
-/* v2.2 — Trail Engine */
-.trail-engine-metric .value{color:#86e6b7}
-.trail-engine-panel{
-  background:
-    radial-gradient(circle at 92% 0%,rgba(94,230,168,.075),transparent 35%),
-    var(--panel);
-}
-.trail-engine-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.trail-engine-score-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:13px 0}
-.trail-engine-score{font-size:42px;font-weight:720;letter-spacing:-.04em;color:#86e6b7;line-height:1}
-.trail-engine-delta{font-size:20px;font-weight:700;text-align:right}
-.trail-engine-components{display:grid;gap:8px;margin:12px 0}
-.trail-engine-component{display:grid;grid-template-columns:125px minmax(0,1fr) 38px;gap:9px;align-items:center}
-.trail-engine-component-label{font-size:10px;color:var(--muted)}
-.trail-engine-component-track{height:7px;background:#252a31;border-radius:999px;overflow:hidden}
-.trail-engine-component-fill{height:100%;border-radius:999px;background:#72d9aa}
-.trail-engine-component-value{text-align:right;font-size:10px;font-weight:700}
-.strength-garmin-ready{display:inline-flex;align-items:center;gap:5px;margin-top:5px;color:#7de7b3;font-size:9px;font-weight:700}
-@media(max-width:560px){
-  .trail-engine-component{grid-template-columns:105px minmax(0,1fr) 32px}
-  .trail-engine-score{font-size:36px}
-}
-
-
-/* v2.3 — Trail Engine trend visualisation */
-.trail-engine-mini-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
-.trail-engine-mini-head h3{margin:0}
-.trail-engine-mini-delta{
-  font-size:9px;font-weight:750;color:var(--muted);white-space:nowrap;
-  padding-top:1px
-}
-.trail-engine-mini-delta.up{color:#79e7b2}
-.trail-engine-mini-delta.down{color:#ff7f89}
-.trail-engine-spark{
-  display:block;width:100%;height:30px;margin-top:5px;
-}
-.trail-engine-chart-panel{
-  background:
-    radial-gradient(circle at 88% -10%,rgba(94,230,168,.07),transparent 38%),
-    var(--panel);
-}
-.trail-engine-chart{
-  display:block;width:100%;height:220px;margin-top:10px
-}
-.trail-engine-legend{
-  display:flex;gap:15px;flex-wrap:wrap;margin-top:8px;
-  color:var(--muted);font-size:10px
-}
-.trail-engine-legend span{display:inline-flex;align-items:center;gap:5px}
-.legend-line{width:15px;height:2px;border-radius:999px;display:inline-block;background:#86e6b7}
-.legend-line.recovery{background:#80bfff}
-.legend-line.durability{background:#f6c653}
-@media(max-width:560px){
-  .trail-engine-chart{height:190px}
-}
-
-
-/* v2.3.1 — cleaner Trail Engine summary + chart under Fitness */
-.trail-engine-mini-delta{
-  font-size:10px;
-  font-weight:800;
-  padding-top:0;
-}
-.trail-engine-mini-delta.up{color:#79e7b2}
-.trail-engine-mini-delta.down{color:#ff7f89}
-
-.today-engine-divider{
-  height:1px;
-  background:rgba(255,255,255,.06);
-  margin:18px 0 14px;
-}
-.today-engine-head{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:12px;
-}
-.today-engine-head h3{
-  margin:0;
-  font-size:14px;
-}
-.today-trail-engine-chart{
-  display:block;
-  width:100%;
-  height:150px;
-  margin-top:8px;
-}
-.today-engine-note{
-  margin-top:6px;
-}
-
-</style>
-</head>
-<body>
-<div class="app">
-<header>
-  <div>
-    <div class="eyebrow">TRAIL COACH · IDRE FJÄLLMARATON 2027</div>
-    <div class="title-row"><h1>Trail Coach</h1><span class="version-pill">v2.3.1</span></div>
-    <p style="margin:0">Hälsa · träning · adaptiv plan · Garmin Enduro 3</p>
-  </div>
-  <div class="header-sync">
-      <div class="status"><span id="dot" class="dot"></span><span id="status">Inte ansluten</span></div>
-      <div id="lastUpdatedHeader" class="last-updated">Ej uppdaterad</div>
-    </div>
-</header>
-
-<div class="tabs" aria-label="Huvudnavigation">
-  <button class="tabbtn active" data-tab="dashboard"><span class="navicon">⌂</span><span class="navlabel">Idag</span></button>
-  <button class="tabbtn" data-tab="trends"><span class="navicon">↗</span><span class="navlabel">Trender</span></button>
-  <button class="tabbtn" data-tab="planning"><span class="navicon">▦</span><span class="navlabel">Plan</span></button>
-  <button class="tabbtn" data-tab="coachreview"><span class="navicon">✦</span><span class="navlabel">Coach</span></button>
-  <button class="tabbtn" data-tab="settings"><span class="navicon">⚙</span><span class="navlabel">Inställningar</span></button>
-</div>
-
-<section id="dashboard" class="tab active">
-<div class="grid">
-
-  <section class="panel metric"><h3>Fitness</h3><div id="fitness" class="value">—</div><div class="sub">CTL · HRSS efter omräkning</div></section>
-  <section class="panel metric"><h3>Fatigue</h3><div id="fatigue" class="value">—</div><div class="sub">ATL</div></section>
-  <section class="panel metric"><h3>Form</h3><div id="form" class="value">—</div><div class="sub">CTL − ATL</div></section>
-  <section class="panel metric trail-engine-metric">
-    <div class="trail-engine-mini-head">
-      <h3>Trail Engine</h3>
-      <div id="trailEngineMiniDelta" class="trail-engine-mini-delta">—</div>
-    </div>
-    <div id="trailEngine" class="value">—</div>
-    <div id="trailEngineSub" class="sub">hållbar aerob kapacitet · 0–100</div>
-  </section>
-
-  <section class="panel full today-training-panel">
-    <div class="today-training-head">
-      <div>
-        <div id="todayTrainingEyebrow" class="command-eyebrow">DAGENS TRÄNING</div>
-        <div id="nextUpTitle" class="next-up-title">Inget planerat pass</div>
-        <div id="nextUpMeta" class="small">Intervals-kalendern uppdateras automatiskt.</div>
-      </div>
-      <div id="todayTrainingStatus" class="training-status idle">—</div>
-    </div>
-
-    <div id="todayTrainingComparison" class="today-training-comparison" style="display:none"></div>
-
-    <div class="today-training-actions">
-      <button id="nextUpPlanAction" class="secondary">Visa plan</button>
-      <button id="nextUpExecutionAction" class="secondary" style="display:none">Visa utförande</button>
-      <button id="nextUpAction" class="secondary">Öppna Plan</button>
-    </div>
-
-    <div id="todayTrainingFollowing" class="today-training-following" style="display:none"></div>
-  </section>
-
-  <section class="panel wide7">
-    <h2>Fitness / Fatigue / Form · 8 veckor</h2>
-    <div class="chartwrap"><svg id="fitnessChart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
-    <div class="legend"><span style="--c:#8fc7ff">Fitness</span><span style="--c:#f4c95d">Fatigue</span><span style="--c:#73e2a7">Form</span></div>
-    <div class="today-engine-divider"></div>
-    <div class="today-engine-head">
-      <div>
-        <h3>Trail Engine · 8 veckor</h3>
-        <div class="small">Hållbar aerob kapacitet · veckopunkter</div>
-      </div>
-      <div id="todayTrailEngineDelta" class="training-status idle">—</div>
-    </div>
-    <canvas id="todayTrailEngineChart" class="today-trail-engine-chart" aria-label="Trail Engine utveckling 8 veckor"></canvas>
-    <div id="todayTrailEngineChartNote" class="small today-engine-note">—</div>
-  </section>
-
-  <section class="panel wide5 recovery-panel">
-    <div class="recovery-head">
-      <div>
-        <h2>Återhämtning idag</h2>
-        <div class="small">Garmin → Intervals wellness</div>
-      </div>
-      <div id="recoveryBadge" class="recovery-badge">—</div>
-    </div>
-    <div class="recovery-score-row">
-      <div>
-        <div id="trailRecovery" class="recovery-score">—</div>
-        <div class="small">Trail Recovery · egen heuristik</div>
-      </div>
-      <div id="recoveryCoverage" class="recovery-coverage">—</div>
-    </div>
-    <div class="kpis recovery-kpis">
-      <div class="mini health-metric" data-health="hrv"><div id="hrv" class="v">—</div><div class="l">HRV ms</div><div id="hrvBase" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="restingHR"><div id="rhr" class="v">—</div><div class="l">Vilopuls bpm</div><div id="rhrBase" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="sleepSecs"><div id="sleep" class="v">—</div><div class="l">Sömn timmar</div><div id="sleepBase" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="sleepScore"><div id="sleepScoreToday" class="v">—</div><div class="l">Sleep Score</div><div id="sleepScoreBase" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="spO2"><div id="spo2Today" class="v">—</div><div class="l">SpO₂ %</div><div id="spo2Base" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="respiration"><div id="respToday" class="v">—</div><div class="l">Respiration /min</div><div id="respBase" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="steps"><div id="stepsToday" class="v">—</div><div class="l">Steg</div><div id="stepsBase" class="metric-base">—</div></div>
-      <div class="mini health-metric" data-health="readiness"><div id="readiness" class="v">—</div><div class="l">Intervals readiness</div><div id="readinessBase" class="metric-base">—</div></div>
-    </div>
-    <div id="coachToday" class="notice">Anslut för coachbedömning.</div>
-    <div class="health-disclaimer">Trail Recovery är Trail Coach egen sammanvägning av de wellness-signaler som faktiskt finns i Intervals och är inte ett medicinskt mått.</div>
-  </section>
-
-  <section class="panel full checkin-panel">
-    <div class="checkin-head">
-      <div>
-        <h2>Daglig check-in</h2>
-        <div class="small">10 sekunder subjektiv data som kompletterar Garmin. Ingen separat post-workout-enkät behövs när Garmin RPE/Feel finns i Intervals.</div>
-      </div>
-      <div id="checkinSaved" class="checkin-saved">Ej sparad</div>
-    </div>
-    <div class="checkin-grid">
-      <div class="field"><label>Energi · 1 låg → 5 hög</label><select id="ciEnergy"><option value="">—</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
-      <div class="field"><label>Ben/kropp · 1 tung → 5 fräsch</label><select id="ciBody"><option value="">—</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
-      <div class="field"><label>Motivation · 1 låg → 5 hög</label><select id="ciMotivation"><option value="">—</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
-      <div class="field"><label>Stress · 1 låg → 5 hög</label><select id="ciStress"><option value="">—</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div class="field"><label>Smärta/obehag · 0–10</label><input id="ciPain" type="number" min="0" max="10" step="1" value="0"></div>
-      <div class="field"><label>Sjukdomskänsla</label><select id="ciIllness"><option value="no" selected>Nej</option><option value="yes">Ja</option></select></div>
-    </div>
-    <div class="row checkin-actions">
-      <div class="field checkin-note"><label>Kommentar · valfri</label><input id="ciNote" maxlength="180" placeholder="Ex. stela vader, sov dåligt, känner mig stark"></div>
-      <div><button id="saveCheckin" class="secondary">Spara check-in</button></div>
-    </div>
-    <div id="checkinImpact" class="notice">Check-in påverkar Trail Recovery först när du sparar den.</div>
-  </section>
-
-  <section class="panel full">
-    <h2>Senaste 28 dagarna</h2>
-    <div class="kpis four">
-      <div class="mini"><div id="runKm28" class="v">—</div><div class="l">Löpning · km</div></div>
-      <div class="mini"><div id="runHours28" class="v">—</div><div class="l">Löpning · timmar</div></div>
-      <div class="mini"><div id="elev28" class="v">—</div><div class="l">Löphöjdmeter</div></div>
-      <div class="mini"><div id="longest28" class="v">—</div><div class="l">Längsta löppass</div></div>
-      <div class="mini"><div id="sessions28" class="v">—</div><div class="l">Alla aktiviteter</div></div>
-      <div class="mini"><div id="totalHours28" class="v">—</div><div class="l">Total träning · timmar</div></div>
-      <div class="mini"><div id="strength28" class="v">—</div><div class="l">Styrkepass</div></div>
-      <div class="mini"><div id="yoga28" class="v">—</div><div class="l">Yoga · pass</div></div>
-      <div class="mini"><div id="load28" class="v">—</div><div class="l">Training Load</div></div>
-    </div>
-  </section>
-
-  <section class="panel full activity28-panel">
-    <div class="activity28-head">
-      <div>
-        <h2>Aktiviteter · senaste 28 dagarna</h2>
-        <div class="small">Tryck på en aktivitet för puls, zoner, belastning och övrig statistik.</div>
-      </div>
-      <div id="activities28Count" class="activity-count">—</div>
-    </div>
-    <div id="activities28List" class="activity-list28">
-      <div class="small">Ingen data.</div>
-    </div>
-  </section>
-
-</div>
-</section>
-
-<section id="trends" class="tab">
-<div class="grid">
-  <section class="panel wide7">
-    <h2>Löpning · 8 veckor</h2>
-    <div class="chartwrap"><svg id="weeklyChart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
-    <div class="legend"><span style="--c:#8fc7ff">Km/vecka</span><span style="--c:#73e2a7">Längsta pass km</span></div>
-  </section>
-  <section class="panel wide5">
-    <h2>Veckosammanställning</h2>
-    <div id="weekCards" class="weekcards"></div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>HRV och vilopuls · 28 dagar</h2>
-    <div class="chartwrap"><svg id="recoveryChart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
-    <div class="legend"><span style="--c:#8fc7ff">HRV</span><span style="--c:#f4c95d">Vilopuls</span></div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>Health & Recovery · 7 / 28 / 90 dagar</h2>
-    <div class="health-table-wrap">
-      <table class="health-table">
-        <thead><tr><th>Mått</th><th class="num">Idag</th><th class="num">7d</th><th class="num">28d</th><th class="num">90d</th></tr></thead>
-        <tbody id="healthTrendRows"><tr><td colspan="5" class="small">Ingen wellness-data.</td></tr></tbody>
-      </table>
-    </div>
-    <div id="healthTrendNote" class="notice">Visar endast fält som faktiskt finns i Intervals.icu.</div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>Post-workout feedback · 28 dagar</h2>
-    <div class="kpis four">
-      <div class="mini"><div id="feedbackRpe" class="v">—</div><div class="l">Snitt RPE</div><div id="feedbackRpeCount" class="metric-base">—</div></div>
-      <div class="mini"><div id="feedbackFeel" class="v">—</div><div class="l">Snitt Feel</div><div id="feedbackFeelCount" class="metric-base">—</div></div>
-      <div class="mini"><div id="feedbackCompliance" class="v">—</div><div class="l">Garmin Execution Score</div><div id="feedbackComplianceCount" class="metric-base">—</div></div>
-      <div class="mini"><div id="feedbackDecoupling" class="v">—</div><div class="l">Snitt decoupling</div><div id="feedbackDecouplingCount" class="metric-base">—</div></div>
-    </div>
-    <div id="feedbackTrendNote" class="notice">RPE och Feel kommer från Garmin/Intervals. Intervals plan-compliance är inte samma sak som Garmin Execution Score.</div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>Pulszoner vid löpning · 28 dagar</h2>
-    <div id="zoneBar" class="zonebar"></div>
-    <div id="zoneLegend" class="zonelegend"></div>
-    <div class="notice">Zonfördelningen bygger på <code>icu_hr_zone_times</code> från Garmin/Intervals och använder dina aktuella löpzoner.</div>
-  </section>
-
-  <section class="panel full trail-engine-chart-panel">
-    <div class="trail-engine-head">
-      <div>
-        <h2>Trail Engine · 8 veckor</h2>
-        <div class="small">Utveckling av hållbar aerob kapacitet. Veckovärden minskar brus från enskilda dagar.</div>
-      </div>
-      <div id="trailEngine8wDelta" class="training-status idle">—</div>
-    </div>
-    <canvas id="trailEngineChart" class="chart trail-engine-chart" aria-label="Trail Engine utveckling 8 veckor"></canvas>
-    <div class="legend trail-engine-legend">
-      <span><i class="legend-line engine"></i>Trail Engine</span>
-      <span><i class="legend-line recovery"></i>Återhämtning</span>
-      <span><i class="legend-line durability"></i>Durability</span>
-    </div>
-    <div id="trailEngineChartNote" class="small">—</div>
-  </section>
-
-  <section class="panel wide6 trail-engine-panel">
-    <div class="trail-engine-head">
-      <div>
-        <h2>Trail Engine · uthållighet</h2>
-        <div class="small">Trail Coach egen transparenta indikator · inte laboratoriemätt VO₂max.</div>
-      </div>
-      <div id="trailEngineBadge" class="training-status idle">—</div>
-    </div>
-    <div class="trail-engine-score-row">
-      <div>
-        <div id="trailEngineTrendScore" class="trail-engine-score">—</div>
-        <div class="small">0–100 · 28/90-dagars perspektiv</div>
-      </div>
-      <div>
-        <div id="trailEngineDelta28" class="trail-engine-delta">—</div>
-        <div class="small">mot 28 dagar sedan</div>
-      </div>
-    </div>
-    <div id="trailEngineComponents" class="trail-engine-components"></div>
-    <div id="trailEngineNote" class="notice">Anslut för beräkning.</div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>Garmin VO₂max · 90 dagar</h2>
-    <div class="chartwrap"><svg id="vo2Chart" viewBox="0 0 900 230" preserveAspectRatio="none"></svg></div>
-    <div class="kpis" style="margin-top:10px">
-      <div class="mini"><div id="vo2CurrentTrend" class="v">—</div><div class="l">Garmin · senaste</div></div>
-      <div class="mini"><div id="vo2Delta28" class="v">—</div><div class="l">Förändring 28 dagar</div></div>
-      <div class="mini"><div id="vo2Delta90" class="v">—</div><div class="l">Förändring 90 dagar</div></div>
-      <div class="mini"><div id="vo2Samples90" class="v">—</div><div class="l">Registrerade värden</div></div>
-    </div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>Sportmix · 28 dagar</h2>
-    <div class="scroll" style="max-height:330px">
-      <table><thead><tr><th>Typ</th><th class="num">Pass</th><th class="num">Tid</th><th class="num">Load</th></tr></thead><tbody id="sportRows"></tbody></table>
-    </div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>Coachens utvecklingsfokus</h2>
-    <div id="focusBox" class="coachbox">Anslut för analys.</div>
-  </section>
-</div>
-</section>
-
-<section id="planning" class="tab">
-<div class="grid">
-
-  <section class="panel full plan-command-center">
-    <div class="command-top">
-      <div>
-        <div class="command-eyebrow">VECKOPLAN</div>
-        <div id="planHeroTitle" class="command-title">Ingen lokal plan redo</div>
-        <div id="planHeroText" class="command-copy">Intervals-schemat är källan för vad som faktiskt är publicerat. Skapa eller importera en plan när du vill ändra veckan.</div>
-      </div>
-      <div id="planHeroBadge" class="command-badge idle">INGET UTKAST</div>
-    </div>
-    <div class="command-metrics">
-      <div><strong id="planHeroWeek">—</strong><span>aktiv vecka</span></div>
-      <div><strong id="planHeroCount">0</strong><span>pass i utkast</span></div>
-      <div><strong id="planHeroSource">—</strong><span>källa</span></div>
-      <div><strong id="planHeroDecision">—</strong><span>coachbeslut</span></div>
-    </div>
-    <div class="command-actions">
-      <button id="publishReady" class="good primary-cta" disabled>Publicera aktiv vecka</button>
-      <button id="createDraftQuick" class="secondary" disabled>Skapa 4-veckorsutkast</button>
-      <button id="openAdvancedPlanner" class="secondary">Planverktyg</button>
-    </div>
-    <div id="publishResult" class="notice">Inga opublicerade ändringar.</div>
-  </section>
-
-  <section class="panel full goal-phase-panel">
-    <div class="goal-phase-head">
-      <div>
-        <h2>Mål & automatisk träningsfas</h2>
-        <div class="small">Trail Coach räknar bakåt från dina lopp och väger in träningshistorik, återhämtning och faktisk genomförbarhet.</div>
-      </div>
-      <div id="phaseBadge" class="phase-badge">—</div>
-    </div>
-
-    <div class="phase-overview">
-      <div class="phase-main">
-        <div id="phaseName" class="phase-name">—</div>
-        <div id="phaseReason" class="small">Lägg till ett lopp för automatisk fas.</div>
-      </div>
-      <div class="phase-stats">
-        <div><strong id="phaseDays">—</strong><span>dagar till A-lopp</span></div>
-        <div><strong id="phaseConfidence">—</strong><span>confidence</span></div>
-        <div><strong id="phaseNext">—</strong><span>nästa fas</span></div>
-      </div>
-    </div>
-
-    <div id="raceGoalList" class="race-goal-list"></div>
-
-    <details class="goal-editor">
-      <summary>Lägg till lopp / mål</summary>
-      <div class="goal-editor-body">
-        <div class="goal-form-grid">
-          <div class="field"><label>Namn</label><input id="goalName" placeholder="Ex. Fjällmaraton"></div>
-          <div class="field"><label>Datum</label><input id="goalDate" type="date"></div>
-          <div class="field"><label>Prioritet</label><select id="goalPriority"><option value="A">A · huvudmål</option><option value="B">B · viktigt</option><option value="C">C · träning/test</option></select></div>
-          <div class="field"><label>Distans km · valfritt</label><input id="goalDistance" type="number" min="1" max="300" step="0.1"></div>
-          <div class="field"><label>Höjdmeter · valfritt</label><input id="goalElevation" type="number" min="0" max="20000" step="50"></div>
-          <div class="field"><label>Teknisk terräng</label><select id="goalTechnical"><option value="low">Låg</option><option value="medium">Medel</option><option value="high" selected>Hög</option></select></div>
-          <div class="field"><label>Måltid · valfritt</label><input id="goalTargetTime" placeholder="Ex. 3:00"></div>
-          <div class="field"><label>Kommentar</label><input id="goalNote" maxlength="120" placeholder="Valfri notering"></div>
-        </div>
-        <button id="addGoal" class="secondary">Lägg till mål</button>
-      </div>
-    </details>
-  </section>
-
-  <section class="panel full schedule-overview-panel">
-    <div class="schedule-overview-head">
-      <div>
-        <h2>Intervals · denna vecka + nästa vecka</h2>
-        <div id="scheduleRange" class="small">Hämtas automatiskt från Intervals.</div>
-      </div>
-      <button id="refreshSchedule" class="secondary" disabled>Uppdatera schema</button>
-    </div>
-
-    <div class="schedule-kpis">
-      <div class="mini"><div id="scheduleNext7Count" class="v">—</div><div class="l">planerade pass · nästa 7 dagar</div></div>
-      <div class="mini"><div id="scheduleNext7Minutes" class="v">—</div><div class="l">planerad tid · nästa 7 dagar</div></div>
-      <div class="mini"><div id="scheduleNext7Load" class="v">—</div><div class="l">planerad load · nästa 7 dagar</div></div>
-      <div class="mini"><div id="scheduleWeekDone" class="v">—</div><div class="l">utförda pass · denna vecka</div></div>
-    </div>
-
-    <div class="schedule-legend">
-      <span><i class="schedule-dot done"></i>Utfört</span>
-      <span><i class="schedule-dot planned"></i>Planerat</span>
-      <span><i class="schedule-dot paired"></i>Parat</span>
-      <span><i class="schedule-dot candidate"></i>Trolig match</span><span><i class="schedule-dot unpaired"></i>Ej parat</span>
-    </div>
-
-    <div id="scheduleOverview" class="schedule-overview">
-      <div class="small">Anslut till Intervals för kalenderöversikt.</div>
-    </div>
-    <div id="scheduleMsg" class="notice">Översikten är läs-only. Flytta eller ändra publicerade pass i Intervals eller i den lokala planen innan publicering.</div>
-  </section>
-
-  <section class="panel full advanced-planner" id="advancedPlanner">
-    <details id="advancedPlannerDetails" class="advanced-details">
-      <summary>Planverktyg · skapa, läsa in eller publicera längre roadmap</summary>
-      <div class="advanced-body">
-    <div class="plancontrols">
-      <div class="field"><label>Startvecka</label><input id="planStart" type="date"></div>
-      <div class="field"><label>Träningsläge</label>
-        <select id="planMode"><option value="auto" selected>Auto · årstid</option><option value="trail">Barmark · trail</option><option value="winter">Vinter · längdskidor</option></select>
-      </div>
-      <div class="field"><label>Styrkemiljö</label>
-        <select id="strengthMode">
-          <option value="home">Hemgym · 6 kg kettlebell + 10 kg skivstång</option>
-          <option value="gym" selected>Fullt gym · fria vikter/maskiner</option>
-        </select>
-      </div>
-      <div class="field"><label>Fas</label>
-        <select id="planPhase">
-      <option value="auto" selected>Auto · Coach föreslår</option>
-      <option value="base">Base · aerob bas/robusthet</option>
-      <option value="build">Build · progressiv volym</option>
-      <option value="specific">Specific · loppkrav</option>
-      <option value="peak">Peak · hög specificitet</option>
-      <option value="taper">Taper · minska volym</option>
-      <option value="recovery">Recovery · återhämtning</option>
-    </select>
-      </div>
-      <div class="field"><label>Långpassdag</label>
-        <select id="longDay"><option value="6">Lördag</option><option value="0">Söndag</option></select>
-      </div>
-    </div>
-    <div class="small strength-mode-note">Styrkemiljön påverkar övningar, passlängd och Garmin-textsteg. Du kan byta mellan hemgym och fullt gym inför varje ny plan.</div>
-    <div class="small pairing-mode-note">Intervals-parning: sporttyp + planerad tid + dynamisk load från din senaste träningshistorik skickas med. Detta minskar risken för dubbla planerade/genomförda pass.</div>
-    <div class="plan-actions">
-      <button id="generatePlan" disabled>Skapa 4-veckorsutkast</button>
-      <button id="fetchPlan" class="secondary" disabled>Läs in 4 veckor från Intervals</button>
-      <button id="pushWeek1" class="good" disabled>Publicera aktiv vecka</button>
-      <button id="pushAll4" class="secondary" disabled>Publicera alla 4 veckor</button>
-      <button id="clearPlan" class="secondary">Rensa lokal plan</button>
-    </div>
-    <div id="planMsg" class="notice">Planverktyget arbetar lokalt tills du uttryckligen publicerar. Vecka 2–4 är alltid preliminära.</div>
-      </div>
-    </details>
-  </section>
-
-  <section class="panel wide4">
-    <h2>Baseline för planering</h2>
-    <div class="kpis">
-      <div class="mini"><div id="baseWeeklyKm" class="v">—</div><div class="l">km/vecka · 28d</div></div>
-      <div class="mini"><div id="baseWeeklyMin" class="v">—</div><div class="l">löpmin/vecka</div></div>
-      <div class="mini"><div id="baseLongMin" class="v">—</div><div class="l">längsta pass min</div></div>
-      <div class="mini"><div id="baseStrength" class="v">—</div><div class="l">styrka/vecka</div></div>
-      <div class="mini"><div id="baseYoga" class="v">—</div><div class="l">yoga/vecka</div></div>
-    </div>
-    <div id="planCoachNote" class="notice">Ingen baseline ännu.</div>
-  </section>
-
-  <section class="panel wide8 race-readiness-panel">
-    <div class="race-readiness-head">
-      <div>
-        <h2>Race Readiness · profil</h2>
-        <div class="small">Heuristisk profil – inte ett fysiologiskt test. Visar vad träningsplanen bör prioritera.</div>
-      </div>
-      <div><span id="readinessGoalName" class="small">—</span></div>
-    </div>
-    <div id="raceReadinessBars" class="readiness-bars"></div>
-    <div id="raceReadinessNote" class="notice">Lägg till/behåll ett A-lopp för race-specifik profil.</div>
-  </section>
-
-  <section class="panel wide4 strength-reference">
-    <h2>Styrkeupplägg</h2>
-    <div id="strengthReference" class="notice">Välj styrkemiljö ovan.</div>
-  </section>
-
-  <section class="panel wide8">
-    <h2>Planöversikt</h2>
-    <div id="planSummary" class="plan-summary"></div>
-    <div id="planCards" class="plan-cards"><div class="small">Ingen plan ännu.</div></div>
-    <div class="scroll plan-table-wrap">
-      <table>
-        <thead><tr><th>Datum</th><th>Status</th><th>Typ</th><th>Pass</th><th class="num">Min</th><th>Mål</th><th>Källa</th><th></th></tr></thead>
-        <tbody id="planRows"><tr><td colspan="8" class="small">Ingen plan ännu.</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="panel full">
-    <h2>Lägg till eget pass</h2>
-    <div class="row">
-      <div class="field"><label>Datum</label><input id="customDate" type="date"></div>
-      <div class="field"><label>Typ</label><select id="customType"><option value="Run">Löpning</option><option value="TrailRun">Trail</option><option value="WeightTraining">Styrka</option><option value="NordicSki">Längdskidor</option><option value="Yoga">Yoga</option><option value="Hike">Vandring</option></select></div>
-      <div class="field"><label>Namn</label><input id="customName" placeholder="Eget pass"></div>
-      <div class="field"><label>Minuter</label><input id="customMins" type="number" min="5" max="360" value="45"></div>
-      <div><button id="addCustom" class="secondary">Lägg till</button></div>
-    </div>
-  </section>
-</div>
-</section>
-
-
-<section id="coachreview" class="tab">
-<div class="grid">
-
-  <section class="panel full coach-flow-hero">
-    <div class="command-eyebrow">COACH REVIEW</div>
-    <div id="coachFlowTitle" class="command-title">Tre steg · ett beslut</div>
-    <div id="coachFlowText" class="command-copy">Exportera data → låt ChatGPT analysera → importera CoachPlan → publicera från Plan.</div>
-    <div class="coach-steps-v2">
-      <div id="coachStep1" class="coach-step-v2 active"><b>1</b><span>Exportera snapshot</span></div>
-      <div id="coachStep2" class="coach-step-v2"><b>2</b><span>2 · Importera CoachPlan</span></div>
-      <div id="coachStep3" class="coach-step-v2"><b>3</b><span>Granska & publicera</span></div>
-    </div>
-    <div class="command-actions">
-      <button id="coachGoPlan" class="good" disabled>Öppna Plan & publicera</button>
-    </div>
-  </section>
-  <section class="panel wide6">
-    <h2>1. Exportera till ChatGPT</h2>
-    <p class="small">Exporterar <code>TC_Snap_yymmdd.json</code>. Den filen ska laddas upp i ChatGPT för analys — den ska inte importeras tillbaka direkt i appen.</p>
-    <div class="row">
-      <button id="exportSnapshot" disabled>1 · Exportera snapshot</button>
-      <button id="copyCoachPrompt" class="secondary" disabled>Kopiera instruktion</button>
-    </div>
-    <div id="snapshotMsg" class="notice">Anslut först.</div>
-  </section>
-
-  <section class="panel wide6">
-    <h2>2. Importera filen från ChatGPT</h2>
-    <p class="small">Efter analys får du tillbaka <code>CoachPlan.json</code>. Det är den filen som ska importeras här. Trail Coach känner automatiskt igen om du råkar välja Snapshot-filen.</p>
-    <div class="row">
-      <input id="coachPlanFile" type="file" accept=".json,application/json" style="max-width:360px">
-      <button id="importCoachPlan" class="good">2 · Importera CoachPlan</button>
-    </div>
-    <div id="coachImportMsg" class="notice">Väntar på CoachPlan från ChatGPT.</div>
-  </section>
-
-  <section class="panel full">
-    <h2>Coachbeslut</h2>
-    <div class="kpis four">
-      <div class="mini"><div id="coachDecision" class="v">—</div><div class="l">Beslut</div></div>
-      <div class="mini"><div id="coachWeek" class="v">—</div><div class="l">Gäller vecka</div></div>
-      <div class="mini"><div id="coachCompliance" class="v">—</div><div class="l">Genomförande</div></div>
-      <div class="mini"><div id="coachRisk" class="v">—</div><div class="l">Belastningssignal</div></div>
-    </div>
-    <div id="coachReason" class="notice">Ingen coachanalys importerad.</div>
-  </section>
-
-  <section class="panel full">
-    <h2>Veckovis adaptiv loop</h2>
-    <div class="coachbox">
-      <b>Intervals är kalendern.</b> Trail Coach analyserar och föreslår ändringar. När en CoachPlan är importerad
-      visas den som ett lokalt utkast. Först när du trycker <b>Publicera aktiv vecka</b> skrivs den till Intervals och
-      appen verifierar därefter att ändringen verkligen finns på servern.
-    </div>
-  </section>
-</div>
-</section>
-
-<section id="settings" class="tab">
-<div class="grid settings-grid">
-
-  <section class="panel full settings-card about-card">
-    <div class="settings-head">
-      <div><h2>Trail Coach</h2><div class="small">Appinformation</div></div>
-      <div class="version-big">v2.3.1</div>
-    </div>
-    <div class="about-grid">
-      <div><span>Version</span><strong id="appVersion">2.3.1</strong></div>
-      <div><span>Build</span><strong id="appBuild">2026-09-04</strong></div>
-      <div><span>Planeringsmodell</span><strong>Adaptiv veckoplan</strong></div>
-      <div><span>Kalender</span><strong>Intervals.icu</strong></div>
-    </div>
-    <div class="notice">v2.3.1 visar +/− förändring på 28 dagar i Trail Engine-kortet och en ren 8-veckors Trail Engine-graf under Fitness/Fatigue/Form på Idag.</div>
-  </section>
-
-  <section class="panel full settings-card">
-    <div class="settings-head"><div><h2>Intervals.icu</h2><div class="small">Datakälla och automatisk synk</div></div><div class="status settings-status"><span class="dot" id="settingsDot"></span><span id="settingsStatus">Inte ansluten</span></div></div>
-    <div class="row">
-      <div class="field"><label>Personlig API-nyckel</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="API-nyckel från Developer Settings"><div class="keyhint" id="savedKeyHint">Ingen nyckel sparad på denna enhet.</div></div>
-      <div class="field"><label>Historik</label><select id="days"><option value="90">90 dagar</option><option value="180">180 dagar</option><option value="365" selected>365 dagar</option></select></div>
-      <div><button id="connect">Anslut & hämta</button></div>
-      <div><button id="disconnect" class="secondary">Koppla från</button></div>
-      <div><button id="forgetKey" class="secondary">Glöm sparad nyckel</button></div>
-    </div>
-    <div class="small" style="margin-top:9px">Basic Auth: användarnamn <code>API_KEY</code>. Nyckeln hårdkodas aldrig i appfilen.
-    <div class="switchrow">
-      <input id="rememberKey" type="checkbox" checked>
-      <label for="rememberKey" style="margin:0">Kom ihåg API-nyckeln på denna enhet och anslut automatiskt nästa gång</label>
-    </div>
-    <div class="switchrow">
-      <input id="autoRefresh" type="checkbox" checked>
-      <label for="autoRefresh" style="margin:0">Uppdatera automatiskt när appen öppnas eller återgår till förgrunden</label>
-    </div>
-    <div class="keyhint">När Trail Coach är öppen uppdateras data även periodiskt. iPhone tillåter inte tillförlitlig bakgrundshämtning när webbappen är helt stängd.</div>
-    <div class="keyhint">Nyckeln sparas i webbläsarens lokala lagring på denna enhet. Rensa webbplatsdata eller tryck “Glöm sparad nyckel” för att ta bort den.</div></div>
-    <div id="msg" class="notice">Redo. Trail Coach v2.0 använder verifierad läs/skriv-synk mot Intervals.</div>
-    <div id="diag" class="notice" style="display:none"></div>
-    <div id="autoSyncStatus" class="notice">Automatisk uppdatering väntar på anslutning.</div>
-    <div id="installBox" class="notice installbox">
-      <b>Installera på iPhone:</b> öppna den här sidan i Safari → Dela → Lägg till på hemskärmen → slå på “Öppna som webbapp”.
-    </div>
-  </section>
-
-  <section class="panel full settings-card">
-    <details class="settings-details"><summary>Garmin-synk · test och verifiering</summary><div class="settings-detail-body">
-    <div class="row">
-      <div class="field"><label>Testdatum</label><input id="garminTestDate" type="date"></div>
-      <div class="field"><label>Testpass</label><input value="Garmin Sync Test · Lugn HR" disabled></div>
-      <div><button id="sendGarminTest" class="good" disabled>Skapa testpass i Intervals</button></div>
-      <div><button id="verifyGarminTest" class="secondary" disabled>Kontrollera i Intervals</button></div>
-    </div>
-    <div id="garminTestMsg" class="notice">Testet skapar ett enda strukturerat Run-pass: 10 min Z1 HR + 20 min Z2 HR + 5 min Z1 HR. Efter att Intervals har tagit emot det synkas det vidare till Garmin om “Upload planned workouts” är aktiverat i din Garmin-anslutning.</div>
-    <div style="height:12px"></div>
-    <div class="row">
-      <div class="field"><label>Styrketest</label><input value="Split squat → Enbens RDL → tåhävning" disabled></div>
-      <div><button id="sendGarminStrengthTest" class="secondary" disabled>Skapa styrketest</button></div>
-      <div><button id="verifyGarminStrengthTest" class="secondary" disabled>Kontrollera styrketest</button></div>
-    </div>
-    <div id="garminStrengthTestMsg" class="notice">Skapar ett WeightTraining-pass med övningsnamn och reps som textsteg. På Garmin går du vidare med LAP efter varje arbetssteg.</div>
-  </div></details></section>
-
-<div class="settings-data-grid">
-  <section class="panel full settings-card">
-    <h2>Intervals Activity API · värdefulla fält</h2>
-    <div class="small" style="margin-bottom:10px">Trail Coach använder Garmin-feedback som redan ligger i Intervals och läser full aktivitetsdetalj först när du öppnar ett pass.</div>
-    <div id="activityApiInventory" class="wellness-inventory"><div class="small">Hämta data för API-inventering.</div></div>
-    <div class="notice">RPE/Feel som anges på Garmin-klockan vid avslut kan följa FIT-filen till Intervals. Ändringar som görs först senare i Garmin Connect behöver däremot inte synkas tillbaka till Intervals.</div>
-  </section>
-
-  <section class="panel full settings-card">
-    <h2>Garmin / Intervals · wellnessfält</h2>
-    <div class="small" style="margin-bottom:10px">Trail Coach söker både kända standardfält och customFields. Sleep Quality, HRV SDNN, sömnpuls och valfria Body Battery-fält upptäcks automatiskt när Intervals faktiskt levererar dem.</div>
-    <div id="wellnessInventory" class="wellness-inventory"><div class="small">Anslut för att inspektera wellness-data.</div></div>
-    <div id="wellnessInventoryNote" class="notice">Readiness märks som “Intervals readiness”. Sömnpuls och Body Battery kan finnas i Intervals-modellen utan att Garmin faktiskt levererar dem på ditt konto.</div>
-  </section>
-
-  <section class="panel full settings-card">
-    <h2>Garmin → Intervals · datagranskning</h2>
-    <div class="small" style="margin-bottom:10px">Kontrollerar både kända Intervals-fält, råa API-fält och customFields så att nya Garmin-signaler inte missas när Intervals börjar leverera dem.</div>
-    <div id="healthDataDiagnostics" class="wellness-inventory"><div class="small">Anslut för diagnostik.</div></div>
-
-    <details class="settings-details" style="margin-top:10px">
-      <summary>Visa alla råa wellnessfält</summary>
-      <div class="settings-detail-body">
-        <div id="rawWellnessAudit" class="wellness-inventory"><div class="small">Ingen data.</div></div>
-      </div>
-    </details>
-
-    <details class="settings-details" style="margin-top:8px">
-      <summary>Visa activity customFields</summary>
-      <div class="settings-detail-body">
-        <div id="activityCustomAudit" class="wellness-inventory"><div class="small">Ingen custom activity-data.</div></div>
-      </div>
-    </details>
-    <div id="wellnessSelectedFields" class="notice">Intervals-profilens valda wellnessfält hämtas när API:t tillåter det.</div>
-  </section>
-
-  <section class="panel settings-card settings-data-actions">
-    <h2>Data & uppdatering</h2>
-    <div class="row">
-      <button id="exportData" disabled>Exportera full data</button>
-      <button id="refresh" class="secondary" disabled>Uppdatera all data</button>
-    </div>
-    <div class="notice">Exporten innehåller aktiviteter, wellness, aktuell lokal plan och hämtade kalenderhändelser. API-nyckeln inkluderas aldrig.</div>
-  </section>
-  <section class="panel settings-card settings-data-recent">
-    <details class="settings-details"><summary>Senaste aktiviteter</summary><div class="settings-detail-body">
-    <div class="scroll">
-      <table><thead><tr><th>Datum</th><th>Pass</th><th>Typ</th><th class="num">Tid</th><th class="num">Distans</th><th class="num">Höjd</th><th class="num">Load</th></tr></thead>
-      <tbody id="activityRows"><tr><td colspan="7" class="small">Ingen data.</td></tr></tbody></table>
-    </div>
-    </div></details>
-  </section>
-</div>
-
-</div>
-</section>
-</div>
-
-
-<dialog id="activityDetailDialog" class="activity-dialog">
-  <div class="activity-dialog-shell">
-    <div class="activity-dialog-head">
-      <div class="activity-dialog-title-wrap">
-        <div id="activityDetailDate" class="activity-dialog-date">—</div>
-        <h2 id="activityDetailTitle">Aktivitet</h2>
-        <div id="activityDetailType" class="small">—</div>
-      </div>
-      <button id="activityDetailClose" class="dialog-close secondary" type="button" aria-label="Stäng aktivitetsdetaljer"><span class="dialog-close-x" aria-hidden="true">×</span><span class="dialog-close-text">Stäng</span></button>
-    </div>
-    <div id="activityDetailBody" class="activity-dialog-body"></div>
-  </div>
-</dialog>
-
-<dialog id="plannedWorkoutDialog" class="activity-dialog">
-  <div class="activity-dialog-shell">
-    <div class="activity-dialog-head">
-      <div class="activity-dialog-title-wrap">
-        <div id="plannedWorkoutDate" class="activity-dialog-date">—</div>
-        <h2 id="plannedWorkoutTitle">Planerat pass</h2>
-        <div id="plannedWorkoutType" class="small">—</div>
-      </div>
-      <button id="plannedWorkoutClose" class="dialog-close secondary" type="button" aria-label="Stäng planerat pass"><span class="dialog-close-x" aria-hidden="true">×</span><span class="dialog-close-text">Stäng</span></button>
-    </div>
-    <div id="plannedWorkoutBody" class="activity-dialog-body"></div>
-  </div>
-</dialog>
-
-<script>
 (()=>{"use strict";
 const BASE="https://intervals.icu/api/v1";
-const APP_VERSION="2.3.1";
-const APP_BUILD="2026-09-04";
+const APP_VERSION="3.0.0";
+const APP_BUILD="2026-12-25";
 const KEY_STORE="trailcoach_2026_27_intervals_api_key_v1";
 const REMEMBER_STORE="trailcoach_2026_27_remember_key_v1";
 const AUTO_REFRESH_STORE="trailcoach_auto_refresh_v1";
@@ -2114,10 +9,14 @@ const LAST_REFRESH_STORE="trailcoach_last_refresh_v1";
 const GOALS_STORE="trailcoach_goals_v1";
 const CHECKIN_STORE="trailcoach_daily_checkins_v1";
 const EXECUTION_SCORE_CACHE_STORE="trailcoach_execution_score_cache_v2";
+const STRENGTH_FIT_CACHE_STORE="trailcoach_strength_fit_cache_v1";
+const PLAN_PREFS_STORE="trailcoach_plan_preferences_v2";
+const TEMP_CONSTRAINT_STORE="trailcoach_temp_constraint_v1";
+const VO2_REF_STORE="trailcoach_external_vo2_ref_v1";
 const AUTO_REFRESH_STALE_MS=5*60*1000;
 const AUTO_REFRESH_INTERVAL_MS=15*60*1000;
-let refreshInFlight=false,lastRefreshAt=0,autoRefreshTimer=null;
-let apiKey="",activities=[],wellness=[],calendarEvents=[],scheduleEvents=[],localPlan=[],importedCoachPlan=null,athleteProfile={};
+let refreshInFlight=false,publishInFlight=false,lastRefreshAt=0,autoRefreshTimer=null;
+let apiKey="",activities=[],wellness=[],calendarEvents=[],scheduleEvents=[],localPlan=[],importedCoachPlan=null,athleteProfile={},strengthFitCache={};
 let raceGoals=[],dailyCheckins={},executionScoreCache={};
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat("sv-SE",{maximumFractionDigits:1});
@@ -2144,10 +43,16 @@ function setStatus(ok,text){
 
 function activateTab(id,{scroll=true}={}){
   if(!$(id))return;
-  document.querySelectorAll(".tabbtn").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));
+  document.querySelectorAll(".tabbtn").forEach(x=>{x.classList.toggle("active",x.dataset.tab===id);x.setAttribute("aria-current",x.dataset.tab===id?"page":"false");});
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===id));
   try{localStorage.setItem("trailcoach_active_tab",id)}catch{}
-  if(scroll)window.scrollTo({top:0,behavior:"instant"});
+  if(scroll)window.scrollTo({top:0,behavior:"auto"});
+  // Canvas charts must be drawn after the tab is visible so Safari/iOS
+  // reports the real canvas width.
+  requestAnimationFrame(()=>{
+    if(id==="trends"){renderTrends();tc3RenderHealth();}
+    if(id==="dashboard"){renderTrailEngine();drawTodayTrailEngineChart();tc3Readings();}
+  });
 }
 
 function msg(text,kind=""){$("msg").textContent=text;$("msg").className="notice"+(kind?" "+kind:"")}
@@ -2160,18 +65,20 @@ async function icu(path,options={}){
   const headers={"Authorization":authHeader(),"Accept":"application/json"};
   let body;
   if(options.body!==undefined){headers["Content-Type"]="application/json";body=JSON.stringify(options.body)}
-  let res;
+  let res,raw="";const keyAtRequest=apiKey,controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);
   try{
-    res=await fetch(url,{method,headers,body,cache:"no-store",mode:"cors"});
-  }catch(err){throw{kind:"network",message:err?.message||String(err),url}}
-  let raw="";try{raw=await res.text()}catch{}
+    res=await fetch(url,{method,headers,body,cache:"no-store",mode:"cors",signal:controller.signal});
+    raw=await res.text();
+    if(keyAtRequest!==apiKey)throw new Error("Anslutningen har ändrats under hämtningen.");
+  }catch(err){throw{kind:"network",message:err?.name==="AbortError"?"Tidsgräns för Intervals (25 s).":err?.message||String(err),url}}
+  finally{clearTimeout(timeout)}
   if(!res.ok)throw{kind:"http",status:res.status,statusText:res.statusText,body:raw.slice(0,900),url}
   if(!raw)return{data:null,status:res.status,url};
   try{return{data:JSON.parse(raw),status:res.status,url}}
   catch{return{data:raw,status:res.status,url}}
 }
 
-function n(o,keys){for(const k of keys){const v=o?.[k];if(v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v)))return Number(v)}return null}
+function n(o,keys){for(const k of keys){const v=TrailHealth.number(o?.[k]);if(v!=null)return v}return null}
 function s(o,keys,f=""){for(const k of keys){const v=o?.[k];if(v!==null&&v!==undefined&&v!=="")return String(v)}return f}
 function dateOf(a){return s(a,["start_date_local","start_date","date","id"],"").slice(0,10)}
 function secs(a){return n(a,["moving_time","elapsed_time","duration","icu_duration"])||0}
@@ -2244,6 +151,8 @@ const WELLNESS_METRICS={
   hrv:{label:"HRV",unit:"ms",aliases:["hrv","hrvRMSSD"],digits:1,higherBetter:true},
   hrvSDNN:{label:"HRV SDNN",unit:"ms",aliases:["hrvSDNN","hrv_sdnn","SDNN"],digits:1,higherBetter:null},
   restingHR:{label:"Vilopuls",unit:"bpm",aliases:["restingHR","resting_hr"],digits:0,higherBetter:false},
+  systolic:{label:"Systoliskt blodtryck",unit:"mmHg",aliases:["systolic","bloodPressureSystolic","systolicBP"],digits:0,higherBetter:null},
+  diastolic:{label:"Diastoliskt blodtryck",unit:"mmHg",aliases:["diastolic","bloodPressureDiastolic","diastolicBP"],digits:0,higherBetter:null},
   sleepSecs:{label:"Sömn",unit:"h",aliases:["sleepSecs","sleep_secs"],digits:1,higherBetter:true,transform:v=>v/3600},
   sleepScore:{label:"Sleep Score",unit:"",aliases:["sleepScore","sleep_score"],digits:0,higherBetter:true},
   sleepQuality:{label:"Sleep Quality",unit:"",aliases:["sleepQuality","sleep_quality"],digits:1,higherBetter:false,
@@ -2267,8 +176,8 @@ function wellnessMetricRaw(row,key){
   const cf=row.customFields;
   if(cf&&typeof cf==="object"){
     for(const alias of def.aliases){
-      const v=cf[alias];
-      if(v!=null&&Number.isFinite(Number(v)))return Number(v);
+      const v=TrailHealth.number(cf[alias]);
+      if(v!=null)return v;
     }
   }
   return null;
@@ -2286,14 +195,10 @@ function latestMetric(key){
   }
   return null;
 }
-function wellnessAnchorDate(){
-  const w=latestWellness();
-  return w?dateOf(w):iso(new Date());
-}
+function wellnessAnchorDate(){return iso(new Date())}
 function metricAgeDays(metric){
-  if(!metric?.date)return null;
-  const anchor=wellnessAnchorDate();
-  return Math.max(0,Math.round((parseDate(anchor)-parseDate(metric.date))/86400000));
+  const date=TrailHealth.day(metric?.date);if(!date||date>wellnessAnchorDate())return null;
+  return TrailHealth.dayDistance(wellnessAnchorDate(),date);
 }
 function metricFreshnessFactor(key,metric){
   const age=metricAgeDays(metric);
@@ -2316,7 +221,7 @@ function metricFreshnessLabel(metric){
 function metricValues(key,days){
   const cutoff=ago(days-1);
   return wellness
-    .filter(w=>dateOf(w)>=cutoff)
+    .filter(w=>dateOf(w)>=cutoff&&dateOf(w)<=iso(new Date()))
     .map(w=>({date:dateOf(w),value:wellnessMetricValue(w,key)}))
     .filter(x=>x.value!=null)
     .sort((a,b)=>a.date.localeCompare(b.date));
@@ -2524,10 +429,12 @@ function restoreCoachLocalState(){
   saveGoals();
   dailyCheckins=safeLocalGet(CHECKIN_STORE,{})||{};
   executionScoreCache=safeLocalGet(EXECUTION_SCORE_CACHE_STORE,{})||{};
+  strengthFitCache=safeLocalGet(STRENGTH_FIT_CACHE_STORE,{})||{};
 }
 function saveGoals(){safeLocalSet(GOALS_STORE,raceGoals)}
 function saveCheckins(){safeLocalSet(CHECKIN_STORE,dailyCheckins)}
 function saveExecutionScoreCache(){safeLocalSet(EXECUTION_SCORE_CACHE_STORE,executionScoreCache)}
+function saveStrengthFitCache(){safeLocalSet(STRENGTH_FIT_CACHE_STORE,strengthFitCache)}
 function todaysCheckin(){return dailyCheckins[iso(new Date())]||null}
 function numericOrNull(v){const x=Number(v);return v===""||v==null||!Number.isFinite(x)?null:x}
 function feelLabel(v){
@@ -2604,6 +511,186 @@ function fitReadNumber(view,offset,size,baseType,little){
   }catch{}
   return null;
 }
+
+const FIT_EXERCISE_CATEGORY_LABELS={
+  0:"Bänkpress",1:"Vadpress",2:"Kondition",3:"Carry",4:"Chop",5:"Bål",6:"Crunch",
+  7:"Curl",8:"Marklyft",9:"Flyes",10:"Höftlyft",11:"Höftstabilitet",12:"Höftsving",
+  13:"Ryggextension",14:"Sidolyft",15:"Lårcurl",16:"Benlyft",17:"Utfall",
+  18:"Olympiska lyft",19:"Planka",20:"Plyometriskt",21:"Pull-up",22:"Push-up",
+  23:"Rodd",24:"Axelpress",25:"Axelstabilitet",26:"Shrug",27:"Sit-up",28:"Knäböj",
+  29:"Helkropp",30:"Tricepsextension",31:"Uppvärmning",32:"Löpning"
+};
+const FIT_EXERCISE_SUBTYPE_LABELS={
+  0:{1:"Bänkpress med skivstång",6:"Bänkpress med hantlar",8:"Lutande bänkpress med skivstång",9:"Lutande bänkpress med hantlar",22:"Smith-bänkpress"},
+  8:{0:"Marklyft med skivstång",15:"Sumomarklyft",17:"Trap bar-marklyft",23:"Rumänska marklyft",25:"Marklyft med raka ben"},
+  15:{0:"Lårcurl",1:"Viktad lårcurl"},
+  17:{5:"Bulgarian split squat med hantlar",7:"Bulgarian split squat med skivstång",10:"Utfall med skivstång",18:"Bulgarian split squat med hantlar",21:"Utfall med hantlar",32:"Utfall",33:"Viktat utfall"}
+};
+function fitBaseElementSize(baseType){
+  const t=baseType&0x1f;
+  if([0,1,2,10,13].includes(t))return 1;
+  if([3,4,11].includes(t))return 2;
+  if([5,6,8,12].includes(t))return 4;
+  if([9,14,15,16].includes(t))return 8;
+  return 1;
+}
+function fitReadArray(view,offset,size,baseType,little){
+  const step=fitBaseElementSize(baseType);
+  const out=[];
+  for(let p=0;p+step<=size;p+=step){
+    const v=fitReadNumber(view,offset+p,step,baseType,little);
+    if(v!=null)out.push(v);
+  }
+  return out;
+}
+function strengthSetExerciseLabel(set){
+  const cats=(set.categories||[]).filter(v=>Number.isFinite(v)&&v!==65534&&v!==65535);
+  const subs=(set.category_subtypes||[]).filter(v=>Number.isFinite(v)&&v!==65535);
+  if(!cats.length)return"Övning";
+  const cat=cats[0],sub=subs[0];
+  const detailed=FIT_EXERCISE_SUBTYPE_LABELS[cat]?.[sub];
+  return detailed || FIT_EXERCISE_CATEGORY_LABELS[cat] || `Övningskategori ${cat}`;
+}
+function parseGarminStrengthSetsFromFit(arrayBuffer){
+  const u8=new Uint8Array(arrayBuffer);
+  if(u8.length<14)return null;
+  const headerSize=u8[0];
+  if(headerSize<12||headerSize>32||u8.length<headerSize+1)return null;
+  if(String.fromCharCode(...u8.slice(8,12))!==".FIT")return null;
+  const headView=new DataView(arrayBuffer);
+  const dataSize=headView.getUint32(4,true);
+  const dataEnd=Math.min(u8.length,headerSize+dataSize);
+  let pos=headerSize;
+  const defs=new Array(16),sets=[];
+
+  while(pos<dataEnd){
+    const hdr=u8[pos++];
+    let local,definition=false,developer=false;
+    if(hdr&0x80){local=(hdr>>5)&0x03}
+    else{local=hdr&0x0f;definition=!!(hdr&0x40);developer=!!(hdr&0x20)}
+
+    if(definition){
+      if(pos+5>dataEnd)break;
+      pos++;
+      const architecture=u8[pos++],little=architecture===0;
+      const dv=new DataView(arrayBuffer);
+      const globalNum=dv.getUint16(pos,little);pos+=2;
+      const numFields=u8[pos++];
+      const fields=[];
+      for(let i=0;i<numFields;i++){
+        if(pos+3>dataEnd)return null;
+        fields.push({num:u8[pos],size:u8[pos+1],base:u8[pos+2]});pos+=3;
+      }
+      const devFields=[];
+      if(developer){
+        if(pos>=dataEnd)return null;
+        const nDev=u8[pos++];
+        for(let i=0;i<nDev;i++){
+          if(pos+3>dataEnd)return null;
+          devFields.push({num:u8[pos],size:u8[pos+1],devIndex:u8[pos+2]});pos+=3;
+        }
+      }
+      defs[local]={globalNum,little,fields,devFields};
+      continue;
+    }
+
+    const def=defs[local];if(!def)break;
+    const values={};
+    const dv=new DataView(arrayBuffer);
+    for(const field of def.fields){
+      if(pos+field.size>dataEnd)return null;
+      if(def.globalNum===225){
+        if(field.num===7||field.num===8)values[field.num]=fitReadArray(dv,pos,field.size,field.base,def.little);
+        else values[field.num]=fitReadNumber(dv,pos,field.size,field.base,def.little);
+      }
+      pos+=field.size;
+    }
+    for(const field of def.devFields||[]){
+      if(pos+field.size>dataEnd)return null;
+      pos+=field.size;
+    }
+    if(def.globalNum===225){
+      const rawWeight=Number(values[4]);
+      const rawReps=Number(values[3]);
+      const rawDuration=Number(values[0]);
+      const setType=Number(values[5]);
+      const weightKg=Number.isFinite(rawWeight)&&rawWeight!==65535?rawWeight/16:null;
+      const reps=Number.isFinite(rawReps)&&rawReps!==65535?rawReps:null;
+      const durationS=Number.isFinite(rawDuration)&&rawDuration!==4294967295?rawDuration/1000:null;
+      const item={
+        message_index:Number.isFinite(Number(values[10]))?Number(values[10]):sets.length,
+        workout_step_index:Number.isFinite(Number(values[11]))&&Number(values[11])!==65535?Number(values[11]):null,
+        set_type:setType===1?"ACTIVE":setType===0?"REST":"OTHER",
+        repetitions:reps,
+        weight_kg:weightKg,
+        duration_seconds:durationS,
+        categories:Array.isArray(values[7])?values[7]:[],
+        category_subtypes:Array.isArray(values[8])?values[8]:[]
+      };
+      item.exercise=strengthSetExerciseLabel(item);
+      item.volume_kg=(item.set_type==="ACTIVE"&&reps!=null&&weightKg!=null)?reps*weightKg:0;
+      sets.push(item);
+    }
+  }
+  if(!sets.length)return null;
+  const active=sets.filter(x=>x.set_type==="ACTIVE");
+  return{
+    sets,
+    active_sets:active.length,
+    rest_sets:sets.filter(x=>x.set_type==="REST").length,
+    total_reps:active.reduce((q,x)=>q+(x.repetitions||0),0),
+    volume_kg:active.reduce((q,x)=>q+(x.volume_kg||0),0),
+    max_weight_kg:active.reduce((m,x)=>Math.max(m,x.weight_kg||0),0),
+    active_seconds:active.reduce((q,x)=>q+(x.duration_seconds||0),0),
+    source:"Garmin original FIT · set message 225"
+  };
+}
+async function fetchGarminStrengthData(activity){
+  if(!activity?.id||!apiKey)return null;
+  const key=String(activity.id);
+  if(strengthFitCache[key]?.sets?.length)return strengthFitCache[key];
+  try{
+    let buf=await icuBinary(`/activity/${encodeURIComponent(activity.id)}/file`);
+    buf=await maybeGunzip(buf);
+    const data=parseGarminStrengthSetsFromFit(buf);
+    if(data){
+      strengthFitCache[key]=data;
+      saveStrengthFitCache();
+      return data;
+    }
+  }catch{}
+  return null;
+}
+async function hydrateStrengthFitData(days=28){
+  const list=recentActivities(days).filter(isStrength).slice(0,10);
+  if(!list.length)return 0;
+  const r=await Promise.all(list.map(async a=>{
+    const d=await fetchGarminStrengthData(a).catch(()=>null);
+    if(d)a._strength_fit=d;
+    return d;
+  }));
+  return r.filter(Boolean).length;
+}
+function strengthVolumeSummary(days=28){
+  const list=recentActivities(days).filter(isStrength);
+  const totalKg=list.reduce((q,a)=>q+(n(a,["kg_lifted"])||strengthFitCache[String(a.id)]?.volume_kg||0),0);
+  const rpeLoads=list.map(a=>{
+    const r=n(a,["icu_rpe"]),mins=secs(a)/60;
+    return r!=null&&mins>0?mins*r:null;
+  }).filter(v=>v!=null);
+  const cached=list.map(a=>strengthFitCache[String(a.id)]).filter(Boolean);
+  return{
+    sessions:list.length,
+    total_volume_kg:Math.round(totalKg),
+    avg_volume_kg_per_session:list.length?Math.round(totalKg/list.length):null,
+    active_sets_cached:cached.reduce((q,x)=>q+(x.active_sets||0),0),
+    total_reps_cached:cached.reduce((q,x)=>q+(x.total_reps||0),0),
+    session_rpe_load_total:rpeLoads.length?Math.round(rpeLoads.reduce((a,b)=>a+b,0)):null,
+    session_rpe_samples:rpeLoads.length,
+    note:"Styrka bedöms med extern volym (kg_lifted / set / reps) och session-RPE när det finns. Intervals HR-load behålls separat och används inte som enda mått på muskulär belastning."
+  };
+}
+
 function parseGarminExecutionScoreFromFit(arrayBuffer){
   const u8=new Uint8Array(arrayBuffer);
   if(u8.length<14)return null;
@@ -2982,12 +1069,7 @@ function pairedEventId(a){return a?.paired_event_id==null?"":String(a.paired_eve
 function sameSportLoose(a,b){
   const ta=typeOf(a).toLowerCase(),tb=typeOf(b).toLowerCase();
   if(!ta||!tb)return true;
-  if(ta.includes("run")&&tb.includes("run"))return true;
-  if((ta.includes("weight")||ta.includes("strength"))&&(tb.includes("weight")||tb.includes("strength")))return true;
-  if(ta.includes("ski")&&tb.includes("ski"))return true;
-  if(ta.includes("yoga")&&tb.includes("yoga"))return true;
-  if(ta.includes("hike")&&tb.includes("hike"))return true;
-  return ta===tb;
+  return sportFamily(ta)===sportFamily(tb);
 }
 
 function normalizedWorkoutName(name){
@@ -3185,7 +1267,8 @@ async function fetchScheduleOverview({quiet=false}={}){
   if(!quiet && $("scheduleMsg"))$("scheduleMsg").textContent="Hämtar Intervals-kalender …";
   try{
     const r=await icu(`/athlete/0/events?oldest=${oldest}&newest=${newest}`);
-    scheduleEvents=Array.isArray(r.data)?r.data:[];
+    if(!Array.isArray(r.data))throw new Error("Ogiltigt kalendersvar");
+    scheduleEvents=r.data;
     renderScheduleOverview();
     if(!quiet && $("scheduleMsg")){
       const nWork=scheduleEvents.filter(isWorkoutEvent).length;
@@ -3202,7 +1285,7 @@ async function fetchScheduleOverview({quiet=false}={}){
   }
 }
 
-function recentActivities(days){const cutoff=ago(days-1);return activities.filter(a=>dateOf(a)>=cutoff)}
+function recentActivities(days){const cutoff=ago(days-1),today=iso(new Date());return activities.filter(a=>dateOf(a)>=cutoff&&dateOf(a)<=today)}
 function runRecent(days){return recentActivities(days).filter(isRun)}
 
 function sumActivities(list){
@@ -3227,6 +1310,7 @@ function wellnessSummary(days){
     avg_hrv:metricAverage("hrv",days),
     avg_hrv_sdnn:metricAverage("hrvSDNN",days),
     avg_resting_hr:metricAverage("restingHR",days),
+    avg_systolic:metricAverage("systolic",days),avg_diastolic:metricAverage("diastolic",days),
     avg_sleep_hours:metricAverage("sleepSecs",days),
     avg_readiness:metricAverage("readiness",days),
     avg_sleep_score:metricAverage("sleepScore",days),
@@ -3327,7 +1411,7 @@ function recoveryEngine(){
   }
 
   const used=pieces.filter(p=>p.weight>0);
-  if(!used.length)return{
+  if(!used.some(p=>p.age_days===0&&!p.key.startsWith("subjective_")))return{
     score:null,status:"unknown",coverage:0,fresh_count:0,stale_count:pieces.length,
     pieces,signals,stale_signals:staleSignals,anchor_date:wellnessAnchorDate()
   };
@@ -3342,7 +1426,8 @@ function recoveryEngine(){
   };
 }
 function recoveryAdvice(engine){
-  if(!engine||engine.score==null)return"Otillräcklig färsk wellness-data för en sammanvägd återhämtningsbedömning.";
+  if(!engine||engine.score==null)return"Otillräcklig färsk wellness-data för en sammanvägd återhämtningsbedömning. Synka data och utgå från hur du faktiskt mår.";
+  const ci=todaysCheckin();if(ci?.illness||ci?.pain>=4)return "Check-in visar sjukdomskänsla eller smärta. Ett återhämtningsvärde kan inte avgöra om träning är lämplig.";
   let text=engine.status==="green"
     ?"Återhämtningsbilden stödjer planerad träning om kroppen känns normal."
     :engine.status==="amber"
@@ -3519,18 +1604,21 @@ function scheduleAutoRefresh(){
   },AUTO_REFRESH_INTERVAL_MS);
 }
 async function refreshData({reason="manual",quiet=false}={}){
-  if(refreshInFlight)return false;
+  if(refreshInFlight||publishInFlight)return false;
   if(!apiKey)return false;
-  refreshInFlight=true;
+  refreshInFlight=true;const keyAtStart=apiKey;
   updateRefreshUI("refreshing");
   try{
-    const newest=iso(new Date()),days=Number($("days").value),oldest=ago(days);
+    const newest=iso(new Date()),days=Number($("days").value),oldest=ago(days-1);
     const [a,w]=await Promise.all([
       icu(`/athlete/0/activities?oldest=${oldest}&newest=${newest}`),
       icu(`/athlete/0/wellness?oldest=${oldest}&newest=${newest}`)
     ]);
-    activities=Array.isArray(a.data)?a.data:[];
-    wellness=Array.isArray(w.data)?w.data:[];
+    if(!Array.isArray(a.data)||!Array.isArray(w.data))throw new Error("Intervals returnerade oväntad data; tidigare värden behålls.");
+    if(keyAtStart!==apiKey)return false;
+    activities=a.data.filter(x=>x&&typeof x==="object"&&TrailHealth.day(dateOf(x)));
+    const dated=new Map();for(const row of w.data){const d=TrailHealth.day(dateOf(row));if(!d||d<oldest||d>newest)continue;const prev=dated.get(d)||{};const merged={...prev};for(const [k,v] of Object.entries(row)){if(v!=null&&v!=="")merged[k]=k==="customFields"?{...prev.customFields,...v}:v;}dated.set(d,merged);}wellness=[...dated.values()];
+    tc3LoadedWellnessDays=days;tc3InvalidateExports();
     try{
       const ap=await icu(`/athlete/0`);
       athleteProfile=ap?.data&&typeof ap.data==="object"?ap.data:{};
@@ -3539,8 +1627,8 @@ async function refreshData({reason="manual",quiet=false}={}){
     }
     await hydrateGarminExecutionScores(28);
     await fetchScheduleOverview({quiet:true});
-    enableConnected(true);renderAll();
-    saveRefreshTime();
+    if(keyAtStart!==apiKey)return false;
+    saveRefreshTime();enableConnected(true);renderAll();
     setStatus(true,"Ansluten");
     if(!quiet){
       msg(`Uppdaterad. ${activities.length} aktiviteter och ${wellness.length} wellness-dagar hämtade.`,"ok");
@@ -3548,6 +1636,7 @@ async function refreshData({reason="manual",quiet=false}={}){
     }
     return true;
   }catch(e){
+    if(keyAtStart!==apiKey)return false;
     updateRefreshUI("error",`Uppdatering misslyckades · ${formatRefreshTime(lastRefreshAt)}`);
     if(!quiet){
       if(e?.kind==="http")msg(`Intervals.icu returnerade HTTP ${e.status}.\n${e.body||""}`,"err");
@@ -3565,7 +1654,9 @@ async function maybeAutoRefresh(reason="resume"){
 }
 
 async function connect(){
-  apiKey=$("key").value.trim();
+  if(refreshInFlight||publishInFlight)return;
+  const nextKey=$("key").value.trim();if(apiKey&&apiKey!==nextKey){msg("Koppla från den aktuella anslutningen innan du byter API-nyckel.","warn");return;}
+  apiKey=nextKey;
   if(!apiKey){msg("Klistra in API-nyckeln först.","err");return}
   if(refreshInFlight)return;
   $("connect").disabled=true;hideDiag();setStatus(false,"Ansluter …");msg("Testar autentisering …");
@@ -3594,7 +1685,9 @@ async function refreshAll(){
   }finally{$("refresh").disabled=false}
 }
 function disconnect(){
-  apiKey="";activities=[];wellness=[];calendarEvents=[];scheduleEvents=[];localPlan=[];athleteProfile={};
+  if(publishInFlight){msg("Vänta tills publiceringen har verifierats.","warn");return;}
+  tc3LoadedWellnessDays=null;tc3InvalidateExports();
+  apiKey="";activities=[];wellness=[];calendarEvents=[];scheduleEvents=[];localPlan=[];importedCoachPlan=null;athleteProfile={};
   if(autoRefreshTimer){clearInterval(autoRefreshTimer);autoRefreshTimer=null;}
   if(!(storageAvailable() && localStorage.getItem(KEY_STORE)))$("key").value="";
   enableConnected(false);setStatus(false,"Inte ansluten");
@@ -3605,18 +1698,120 @@ function disconnect(){
 function enableConnected(on){
   ["exportData","refresh","generatePlan","fetchPlan","refreshSchedule","sendGarminTest","exportSnapshot","copyCoachPrompt","sendGarminStrengthTest","createDraftQuick"].forEach(id=>$(id).disabled=!on);
   if(!on){$("pushWeek1").disabled=true;$("pushAll4").disabled=true;$("verifyGarminTest").disabled=true;if($("verifyGarminStrengthTest"))$("verifyGarminStrengthTest").disabled=true;}
+  updateManualPublishButton();
 }
 
 
+const PLAN_SELECTED_WEEK_STORE="trailcoach_selected_plan_week_v1";
+let selectedPlanWeekStart=safeLocalGet(PLAN_SELECTED_WEEK_STORE,null);
+function planWeekStarts(){
+  if(!localPlan.length)return[];
+  return [...new Set(localPlan.map(p=>iso(weekStart(parseDate(p.date)))))].sort();
+}
+function chooseDefaultPlanWeek(){
+  const starts=planWeekStarts();
+  if(!starts.length)return null;
+  if(selectedPlanWeekStart&&starts.includes(selectedPlanWeekStart))return selectedPlanWeekStart;
+  const readyStarts=[...new Set(localPlan.filter(p=>p.status==="READY").map(p=>iso(weekStart(parseDate(p.date)))))].sort();
+  const todayWeek=iso(weekStart(new Date()));
+  return readyStarts.find(x=>x>=todayWeek)||readyStarts[0]||starts.find(x=>x>=todayWeek)||starts[0];
+}
+function setSelectedPlanWeek(start){
+  selectedPlanWeekStart=start||null;
+  safeLocalSet(PLAN_SELECTED_WEEK_STORE,selectedPlanWeekStart);
+  renderPlanWeekSelector();renderPlanCockpit();renderPlanCommandCenter();
+}
 function activeLocalWeekItems(){
   if(!localPlan.length)return[];
-  const ready=localPlan.filter(p=>p.status==="READY");
-  if(ready.length)return ready;
-  const starts=[...new Set(localPlan.map(p=>iso(weekStart(parseDate(p.date)))))].sort();
-  if(!starts.length)return[];
-  const first=starts[0];
-  return localPlan.filter(p=>iso(weekStart(parseDate(p.date)))===first);
+  const start=chooseDefaultPlanWeek();
+  if(!start)return[];
+  selectedPlanWeekStart=start;
+  return localPlan.filter(p=>iso(weekStart(parseDate(p.date)))===start);
 }
+
+
+
+function organizePlanPanels(){
+  const body=$("tcPlanAnalysisBody");if(!body)return;
+  const candidates=[...$("planning").querySelectorAll(":scope > .grid > section")];
+  const moveTitles=new Set([
+    "Mål & automatisk träningsfas","Baseline för planering","Race Readiness · profil",
+    "Styrkeupplägg","Planöversikt","Lägg till eget pass"
+  ]);
+  for(const sec of candidates){
+    const title=sec.querySelector("h2")?.textContent?.trim();
+    if(moveTitles.has(title)){sec.classList.add("tc-moved-panel");body.appendChild(sec);}
+  }
+  const c=$("tcConstraintPanel");
+  if(c){c.classList.add("tc-hidden-secondary");const active=typeof constraintIsActive==="function"&&constraintIsActive();c.classList.toggle("tc-force-show",active);}
+}
+
+function renderPlanWeekSelector(){
+  const sel=$("tcPlanWeekSelect");if(!sel)return;
+  const starts=planWeekStarts();
+  const chosen=chooseDefaultPlanWeek();
+  sel.innerHTML=starts.length?starts.map((ws,i)=>{
+    const end=iso(addDays(parseDate(ws),6));
+    const label=`Vecka ${planWeekNumber({date:ws})||i+1} · ${ws.slice(5)}–${end.slice(5)}`;
+    return `<option value="${ws}" ${ws===chosen?"selected":""}>${label}</option>`;
+  }).join(""):`<option value="">Ingen lokal plan</option>`;
+  sel.disabled=!starts.length;
+}
+function localWeekDayCards(list){
+  if(!list.length)return'<div class="small">Ingen lokal plan för vald vecka.</div>';
+  const start=parseDate(selectedPlanWeekStart||chooseDefaultPlanWeek());
+  const dayNames=["Mån","Tis","Ons","Tor","Fre","Lör","Sön"];
+  return Array.from({length:7},(_,i)=>{
+    const d=iso(addDays(start,i)),items=list.filter(p=>p.date===d);
+    const today=d===iso(new Date());
+    return `<div class="tc-week-day ${today?"today":""}">
+      <div class="tc-week-day-head"><strong>${dayNames[i]}</strong><span>${d.slice(5)}</span></div>
+      ${items.length?items.map(p=>{
+        const st=p.status||"READY";
+        return `<div class="tc-week-item ${st.toLowerCase()}">
+          <div class="tc-week-item-name">${esc(p.name)}</div>
+          <div class="tc-week-item-meta">${esc(p.type)} · ${Math.round(Number(p.mins)||0)} min · ${st==="PUBLISHED"?"Publicerad":st==="READY"?"Ändrad":"Roadmap"}</div>
+        </div>`;
+      }).join(""):'<div class="tc-week-empty">Vilodag</div>'}
+    </div>`;
+  }).join("");
+}
+function rhythmSummaryText(){
+  const p=planPreferencesFromUi();
+  const gyms=["A","B","C"].slice(0,p.gym_count).map(x=>`${x} ${dayName(p.gym_days[x])}`).join(" · ")||"ingen styrka";
+  const yoga=p.yoga_days.slice(0,p.yoga_count).map(d=>dayName(d)).join(" · ")||"ingen yoga";
+  return `Gym ${p.gym_count}: ${gyms} · Yoga ${p.yoga_count}: ${yoga}`;
+}
+function constraintSummaryText(){
+  const c=constraintFromUi();
+  if(!constraintIsActive(c))return"Normal träning";
+  const base=c.run_restriction==="no_running"?"Pausa löpning":"Undvik teknisk trail";
+  const repl=c.replacement_primary==="Rowing"?"rodd":"cykel";
+  return `${base}${c.until?` till ${c.until}`:""} · ${repl}`;
+}
+function renderPlanCockpit(){
+  if(!$("tcPlanHome"))return;
+  renderPlanWeekSelector();
+  const list=activeLocalWeekItems();
+  const published=list.length&&list.every(p=>p.status==="PUBLISHED");
+  const changes=list.filter(p=>p.status!=="PUBLISHED").length;
+  const mins=list.reduce((q,p)=>q+(Number(p.mins)||0),0);
+  $("tcPlanCount").textContent=String(list.length);
+  $("tcPlanMinutes").textContent=mins?duration(mins*60):"0 min";
+  $("tcPlanChanges").textContent=String(changes);
+  $("tcPlanSource").textContent=importedCoachPlan?"Coach":list.length&&list.every(p=>p.source==="Intervals")?"Intervals":"Trail Coach";
+  $("tcRhythmSummary").textContent=rhythmSummaryText();
+  $("tcConstraintSummary").textContent=constraintSummaryText();
+  $("tcLocalWeekSchedule").innerHTML=localWeekDayCards(list);
+  $("tcPlanPublish").disabled=publishInFlight||!apiKey||!list.length||published||changes===0;
+  $("tcPlanStatus").textContent=published?"VERIFIERAD":changes?"UTKAST":"SYNCAD";
+  $("tcPlanStatus").className=`training-status ${published?"done":changes?"candidate":"idle"}`;
+}
+function openAdvancedPlannerAt(selector){
+  const details=$("advancedPlannerDetails");if(details)details.open=true;
+  setTimeout(()=>document.querySelector(selector)?.scrollIntoView({behavior:"smooth",block:"center"}),50);
+}
+
 function renderPlanCommandCenter(){
   if(!$("planHeroTitle"))return;
   const list=activeLocalWeekItems();
@@ -3643,7 +1838,7 @@ function renderPlanCommandCenter(){
   $("planHeroCount").textContent=String(list.length);
   $("planHeroSource").textContent=coach?"Coach":"Trail Coach";
   $("planHeroDecision").textContent=String(importedCoachPlan?.decision||"—").toUpperCase();
-  $("publishReady").disabled=!apiKey||published||!list.length;
+  $("publishReady").disabled=publishInFlight||!apiKey||published||!list.length;
 }
 function renderCoachFlow(){
   if(!$("coachStep1"))return;
@@ -3724,7 +1919,8 @@ function actualTrainingSide(a,match){
     <div class="training-side-label">Utförande · ${esc(matchText)}</div>
     <div class="training-side-value">${duration(secs(a))}${km(a)?` · ${fmt.format(km(a))} km`:""}</div>
     <div class="training-side-meta">
-      ${load(a)?`<span>Load <strong>${fmt.format(load(a))}</strong></span>`:""}
+      ${load(a)?`<span>Intervals Load <strong>${fmt.format(load(a))}</strong></span>`:""}
+      ${isStrength(a)&&n(a,["kg_lifted"])!=null?`<span>Lyft <strong>${Math.round(n(a,["kg_lifted"]))} kg</strong></span>`:""}
       ${score!=null?`<span>Execution <strong class="${executionScoreClass(score)}">${Math.round(score)}%</strong></span>`:""}
       ${rpe!=null?`<span>RPE <strong>${fmt.format(rpe)}</strong></span>`:""}
       ${feel!=null?`<span>${esc(feelLabel(feel)||`Feel ${feel}`)}</span>`:""}
@@ -3849,7 +2045,7 @@ function renderNextUp(){
 }
 
 function renderAll(){
-  renderDashboard();renderCheckin();renderDashboardActivities();renderTrends();renderActivities();renderBaseline();renderGoals();renderPhaseEngine();renderRaceReadiness();renderStrengthReference();renderScheduleOverview();renderWellnessInventory();renderActivityApiInventory();renderHealthDataAudit();renderPlanCommandCenter();renderCoachFlow();renderNextUp();
+  renderDashboard();renderCheckin();renderDashboardActivities();renderTrends();renderActivities();renderBaseline();renderGoals();renderPhaseEngine();renderRaceReadiness();renderStrengthReference();renderScheduleOverview();renderWellnessInventory();renderActivityApiInventory();renderHealthDataAudit();renderPlanCommandCenter();renderPlanCockpit();renderCoachFlow();renderNextUp();renderConstraintState();renderVo2Reference();tc3Readings();tc3RenderHealth();
 }
 
 function renderCheckin(){
@@ -3933,8 +2129,8 @@ function renderStrengthReference(){
   const mode=$("strengthMode")?.value||"home";
   if(!$("strengthReference"))return;
   $("strengthReference").innerHTML=mode==="gym"
-    ? `<b>Fullt gym</b><br><b>A:</b> knäböj, RDL, Bulgarian split squat, sittande vadpress, rodd och Pallof press.<br><b>B:</b> trap bar/marklyft, step-up, lårcurl, stående vadpress, press och farmers carry.<br><span class="strength-garmin-ready">✓ Både A och B genereras som Garmin-steg med LAP-styrning</span><br>RPE 6–7 · lämna 2–4 reps i reserv.`
-    : `<b>Hemgym</b><br>A/B använder split squat, enbens RDL, step-up, utfall, höftlyft, vad/soleus och bål.<br><span class="strength-garmin-ready">✓ Både A och B genereras som Garmin-steg</span>`;
+    ? `<b>Fullt gym · flexibel veckorytm</b><br>${esc(strengthScheduleLabel())}<br><br><b>A:</b> knäböj/RDL/unilateralt/vad/rodd/Pallof.<br><b>B:</b> marklyft/step-up/lårcurl/vad/press/carry.<br><b>C:</b> överkropp + bål/stabilitet (latsdrag, lutande press, rodd, axelpress, face pull, Pallof/carry).<br><span class="strength-garmin-ready">✓ A/B/C genereras som Garmin-steg med LAP-styrning</span><br>RPE 6–7 · lämna 2–4 reps i reserv.`
+    : `<b>Hemgym · flexibel veckorytm</b><br>${esc(strengthScheduleLabel())}<br>A/B/C anpassas till tillgänglig utrustning.<br><span class="strength-garmin-ready">✓ A/B/C genereras som Garmin-steg</span>`;
 }
 
 function renderPhaseEngine(){
@@ -4074,12 +2270,21 @@ function aerobicForTrail(a){
   const f=sportFamily(typeOf(a));
   return f==="run"||f==="ski"||f==="hike";
 }
+function aerobicBaseWeight(a){
+  const f=sportFamily(typeOf(a));
+  if(f==="run"||f==="ski"||f==="hike")return 1;
+  // Rowing/cycling can preserve central aerobic work during an injury, but are less trail-specific.
+  if(f==="row"||f==="ride")return .85;
+  return 0;
+}
 function trailEngineAt(endDate){
   const a28=activityWindow(endDate,28),a42=activityWindow(endDate,42);
   const aero=a28.filter(aerobicForTrail);
-  const weeklyAerobicMinutes=aero.reduce((q,a)=>q+secs(a)/60,0)/4;
+  const baseAero=a28.filter(a=>aerobicBaseWeight(a)>0);
+  const weeklyAerobicMinutes=baseAero.reduce((q,a)=>q+(secs(a)/60)*aerobicBaseWeight(a),0)/4;
   const base=linearClamp(weeklyAerobicMinutes,120,330,35,100);
 
+  // Durability remains trail-specific: row/bike do not inflate long-trail durability.
   const longCandidates=aero.filter(a=>secs(a)>=45*60);
   const longest=longCandidates.length?Math.max(...longCandidates.map(a=>secs(a)/60)):0;
   const longScore=linearClamp(longest,45,100,35,100);
@@ -4089,13 +2294,13 @@ function trailEngineAt(endDate){
   const driftScore=medDec==null?65:linearClamp(medDec,15,3,30,100);
   const durability=.62*longScore+.38*driftScore;
 
-  const activeDays=new Set(aero.map(a=>dateOf(a))).size;
+  const activeDays=new Set(baseAero.map(a=>dateOf(a))).size;
   const freqScore=linearClamp(activeDays,6,16,35,100);
   const endMonday=weekStart(endDate),weekMins=[];
   for(let i=0;i<4;i++){
     const ws=addDays(endMonday,-7*i),we=addDays(ws,6);
-    const list=aero.filter(a=>dateOf(a)>=iso(ws)&&dateOf(a)<=iso(we));
-    weekMins.push(list.reduce((q,a)=>q+secs(a)/60,0));
+    const list=baseAero.filter(a=>dateOf(a)>=iso(ws)&&dateOf(a)<=iso(we));
+    weekMins.push(list.reduce((q,a)=>q+(secs(a)/60)*aerobicBaseWeight(a),0));
   }
   const mean=weekMins.reduce((a,b)=>a+b,0)/Math.max(1,weekMins.length);
   const sd=Math.sqrt(weekMins.reduce((q,x)=>q+(x-mean)*(x-mean),0)/Math.max(1,weekMins.length));
@@ -4127,6 +2332,7 @@ function trailEngineAt(endDate){
       longest_aerobic_min:Math.round(longest),
       median_run_decoupling_percent:medDec==null?null:Number(medDec.toFixed(1)),
       aerobic_active_days_28d:activeDays,
+      cross_training_note:"Rowing/Ride count 85% toward aerobic base/consistency, not durability",
       garmin_vo2max:garminVo2
     },
     note:"Trail Engine är Trail Coach egen 0–100-heuristik för hållbar aerob kapacitet. Den är inte VO₂max i ml/kg/min och är inte medicinskt validerad."
@@ -4175,11 +2381,15 @@ function trailEngineWeeklySeries(weeks=8){
 function prepCanvas(canvas,cssHeight){
   if(!canvas)return null;
   const rect=canvas.getBoundingClientRect();
+  // A canvas inside display:none has width 0. Drawing it at 10px and then
+  // stretching it to full width on iOS caused the blurred/streaked chart bug.
+  if(!rect.width || rect.width<80)return null;
   const dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
-  const w=Math.max(10,rect.width);
-  const h=cssHeight||Math.max(10,rect.height);
+  const w=Math.round(rect.width);
+  const h=Math.round(cssHeight||Math.max(10,rect.height));
   canvas.width=Math.round(w*dpr);
   canvas.height=Math.round(h*dpr);
+  canvas.style.height=h+"px";
   const ctx=canvas.getContext("2d");
   ctx.setTransform(dpr,0,0,dpr,0,0);
   return{ctx,w,h};
@@ -4213,130 +2423,50 @@ function drawMiniSparkline(canvas,data,key="score"){
   ctx.fillStyle=cssColor("--good","#5ee6a8");ctx.fill();
 }
 
-function drawTodayTrailEngineChart(){
-  const canvas=$("todayTrailEngineChart");if(!canvas)return;
-  const data=trailEngineWeeklySeries(8);
-  const c=prepCanvas(canvas,150);
-  if(!c||data.length<2)return;
-  const {ctx,w,h}=c;
-  ctx.clearRect(0,0,w,h);
-
-  const pad={l:28,r:8,t:8,b:24};
-  let values=data.map(d=>d.score).filter(Number.isFinite);
-  let minV=Math.min(...values),maxV=Math.max(...values);
-  // Keep a meaningful window but avoid exaggerated movement.
-  minV=Math.max(0,Math.floor((minV-5)/5)*5);
-  maxV=Math.min(100,Math.ceil((maxV+5)/5)*5);
-  if(maxV-minV<20){
-    const mid=(minV+maxV)/2;
-    minV=Math.max(0,Math.floor((mid-10)/5)*5);
-    maxV=Math.min(100,Math.ceil((mid+10)/5)*5);
+function engineSvgPolyline(data,key,minV,maxV,w=900,h=220,pad={l:50,r:20,t:15,b:35}){
+  if(!data?.length)return"";
+  const x=i=>pad.l+(w-pad.l-pad.r)*(i/Math.max(1,data.length-1));
+  const y=v=>pad.t+(h-pad.t-pad.b)*(1-(Number(v)-minV)/(maxV-minV));
+  return data.map((d,i)=>`${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(" ");
+}
+function renderEngineSvg(svg,data,{support=false,height=220}={}){
+  if(!svg||!data?.length)return;
+  const w=900,h=height;
+  const vals=data.flatMap(d=>support?[Number(d.score),Number(d.recovery),Number(d.durability)]:[Number(d.score)]).filter(Number.isFinite);
+  let lo=Math.max(0,Math.floor((Math.min(...vals)-5)/5)*5),hi=Math.min(100,Math.ceil((Math.max(...vals)+5)/5)*5);
+  if(hi-lo<20){const mid=(hi+lo)/2;lo=Math.max(0,Math.floor((mid-10)/5)*5);hi=Math.min(100,Math.ceil((mid+10)/5)*5)}
+  const ticks=[lo,Math.round((lo+hi)/2),hi],pad={l:50,r:20,t:15,b:35};
+  const y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  const x=i=>pad.l+(w-pad.l-pad.r)*(i/Math.max(1,data.length-1));
+  let parts=ticks.map(v=>`<line class="tc-engine-grid" x1="${pad.l}" y1="${y(v)}" x2="${w-pad.r}" y2="${y(v)}"/><text class="tc-engine-axis-label" x="4" y="${y(v)+7}">${v}</text>`).join("");
+  if(support){
+    parts+=`<polyline class="tc-engine-recovery" points="${engineSvgPolyline(data,"recovery",lo,hi,w,h,pad)}"/>`;
+    parts+=`<polyline class="tc-engine-durability" points="${engineSvgPolyline(data,"durability",lo,hi,w,h,pad)}"/>`;
   }
+  parts+=`<polyline class="tc-engine-line" points="${engineSvgPolyline(data,"score",lo,hi,w,h,pad)}"/>`;
+  parts+=data.map((d,i)=>`<circle class="tc-engine-dot" cx="${x(i)}" cy="${y(d.score)}" r="4"/>`).join("");
+  parts+=data.map((d,i)=>(i===0||i===data.length-1||i%2===1)?`<text class="tc-engine-axis-label" x="${Math.max(0,x(i)-24)}" y="${h-7}">${d.date.slice(5)}</text>`:"").join("");
+  svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.innerHTML=parts;
+}
 
-  const x=i=>pad.l+(w-pad.l-pad.r)*(i/(data.length-1));
-  const y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-minV)/(maxV-minV));
-
-  ctx.font='9px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
-  ctx.fillStyle=cssColor("--muted","#8b919b");
-  ctx.strokeStyle="rgba(255,255,255,.05)";
-  ctx.lineWidth=1;
-
-  const mid=Math.round((minV+maxV)/2);
-  [minV,mid,maxV].forEach(v=>{
-    const yy=y(v);
-    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();
-    ctx.fillText(String(v),3,yy+3);
-  });
-
-  data.forEach((d,i)=>{
-    if(i===0||i===data.length-1||i%2===1){
-      ctx.fillText(d.date.slice(5),Math.max(pad.l-3,x(i)-12),h-6);
-    }
-  });
-
-  ctx.beginPath();
-  data.forEach((d,i)=>{
-    if(i===0)ctx.moveTo(x(i),y(d.score));else ctx.lineTo(x(i),y(d.score));
-  });
-  ctx.strokeStyle=cssColor("--good","#5ee6a8");
-  ctx.lineWidth=2.3;
-  ctx.lineJoin="round";
-  ctx.lineCap="round";
-  ctx.stroke();
-
-  // Dots only at weekly samples
-  ctx.fillStyle=cssColor("--good","#5ee6a8");
-  data.forEach((d,i)=>{
-    ctx.beginPath();
-    ctx.arc(x(i),y(d.score),2.4,0,Math.PI*2);
-    ctx.fill();
-  });
-
+function drawTodayTrailEngineChart(){
+  const svg=$("todayTrailEngineChart");if(!svg)return;
+  const data=trailEngineWeeklySeries(8);if(data.length<2){svg.innerHTML="";return;}
+  renderEngineSvg(svg,data,{support:false,height:180});
   const first=data[0],last=data.at(-1),delta=last.score-first.score;
   $("todayTrailEngineDelta").textContent=`${delta>=0?"+":""}${delta} · 8v`;
   $("todayTrailEngineDelta").className=`training-status ${delta>1?"done":delta<-1?"candidate":"idle"}`;
-  $("todayTrailEngineChartNote").textContent=
-    `Nu ${last.score} · 8 veckor sedan ${first.score}. `+
-    `Grafen visar bara Trail Engine för att göra trenden lättläst.`;
+  $("todayTrailEngineChartNote").textContent=`Nu ${last.score} · 8 veckor sedan ${first.score}. SVG-graf med veckopunkter.`;
 }
 
 function drawTrailEngineChart(){
-  const canvas=$("trailEngineChart");if(!canvas)return;
-  const data=trailEngineWeeklySeries(8);
-  const c=prepCanvas(canvas,window.innerWidth<=560?190:220);
-  if(!c||data.length<2)return;
-  const {ctx,w,h}=c;
-  ctx.clearRect(0,0,w,h);
-
-  const pad={l:34,r:10,t:12,b:28};
-  const lo=35,hi=100;
-  const x=i=>pad.l+(w-pad.l-pad.r)*(i/(data.length-1));
-  const y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
-
-  ctx.font='9px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
-  ctx.fillStyle=cssColor("--muted","#8b919b");
-  ctx.strokeStyle="rgba(255,255,255,.055)";
-  ctx.lineWidth=1;
-
-  [40,60,80,100].forEach(v=>{
-    const yy=y(v);
-    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();
-    ctx.fillText(String(v),5,yy+3);
-  });
-
-  data.forEach((d,i)=>{
-    const label=d.date.slice(5);
-    if(i===0||i===data.length-1||i%2===1){
-      ctx.fillText(label,Math.max(pad.l-4,x(i)-13),h-7);
-    }
-  });
-
-  const drawSeries=(key,color,width=1.6,dash=[])=>{
-    ctx.beginPath();
-    data.forEach((d,i)=>{
-      const v=Number(d[key]);
-      if(!Number.isFinite(v))return;
-      if(i===0)ctx.moveTo(x(i),y(v));else ctx.lineTo(x(i),y(v));
-    });
-    ctx.strokeStyle=color;ctx.lineWidth=width;
-    ctx.setLineDash(dash);ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
-    ctx.setLineDash([]);
-  };
-  drawSeries("recovery",cssColor("--accent","#80bfff"),1.2,[4,3]);
-  drawSeries("durability",cssColor("--warn","#f6c653"),1.2,[3,3]);
-  drawSeries("score",cssColor("--good","#5ee6a8"),2.4,[]);
-
-  const last=data.at(-1);
-  ctx.beginPath();ctx.arc(x(data.length-1),y(last.score),3.4,0,Math.PI*2);
-  ctx.fillStyle=cssColor("--good","#5ee6a8");ctx.fill();
-
-  const first=data[0],delta=last.score-first.score;
+  const svg=$("trailEngineChart");if(!svg)return;
+  const data=trailEngineWeeklySeries(8);if(data.length<2){svg.innerHTML="";return;}
+  renderEngineSvg(svg,data,{support:true,height:240});
+  const first=data[0],last=data.at(-1),delta=last.score-first.score;
   $("trailEngine8wDelta").textContent=`${delta>=0?"+":""}${delta} · 8v`;
   $("trailEngine8wDelta").className=`training-status ${delta>1?"done":delta<-1?"candidate":"idle"}`;
-  $("trailEngineChartNote").textContent=
-    `Nu ${last.score}. För 8 veckor sedan ${first.score}. `+
-    `Durability ${last.durability}, återhämtning ${last.recovery}. `+
-    `Veckopunkter används för att visa den långsiktiga riktningen snarare än dagsbrus.`;
+  $("trailEngineChartNote").textContent=`Nu ${last.score}. För 8 veckor sedan ${first.score}. Durability ${last.durability}, återhämtning ${last.recovery}.`;
 }
 
 function renderTrailEngine(){
@@ -4417,6 +2547,7 @@ function renderDashboard(){
   $("sessions28").textContent=a28.length;
   $("totalHours28").textContent=fmt.format(a28.reduce((q,a)=>q+secs(a),0)/3600);
   $("strength28").textContent=a28.filter(isStrength).length;
+  $("strengthKg28").textContent=Math.round(strengthVolumeSummary(28).total_volume_kg||0).toLocaleString("sv-SE");
   $("yoga28").textContent=a28.filter(isYoga).length;
   $("load28").textContent=Math.round(a28.reduce((q,a)=>q+load(a),0)).toLocaleString("sv-SE");
 
@@ -4436,7 +2567,7 @@ function weeklyData(count=8){
   const start=weekStart(new Date()),weeks=[];
   for(let i=count-1;i>=0;i--){
     const ws=addDays(start,-7*i),we=addDays(ws,6);
-    const list=activities.filter(a=>{const d=parseDate(dateOf(a));return d&&d>=ws&&d<=addDays(we,1)});
+    const list=activities.filter(a=>{const d=parseDate(dateOf(a));return d&&d>=ws&&d<=we});
     const runs=list.filter(isRun);
     weeks.push({
       start:iso(ws),label:`${String(ws.getDate()).padStart(2,"0")}/${String(ws.getMonth()+1).padStart(2,"0")}`,
@@ -4466,7 +2597,7 @@ function drawWeeklyChart(){
 }
 function drawRecoveryChart(){
   const svg=$("recoveryChart");
-  const d=[...wellness].sort((a,b)=>dateOf(a).localeCompare(dateOf(b))).slice(-28).map(w=>({hrv:n(w,["hrv"]),rhr:n(w,["restingHR"])}));
+  const d=tc3History(28).daily.map(w=>({hrv:w.values.hrv_rmssd,rhr:w.values.resting_hr}));
   drawLines(svg,d,[["hrv","#8fc7ff",3],["rhr","#f4c95d",2.5]],true);
 }
 function drawLines(svg,data,series,zeroFloor=false){
@@ -4476,7 +2607,30 @@ function drawLines(svg,data,series,zeroFloor=false){
   if(mn===mx){mn-=1;mx+=1}
   const X=i=>P+i*(W-2*P)/(data.length-1),Y=v=>H-P-(v-mn)*(H-2*P)/(mx-mn);
   const grid=[0,.25,.5,.75,1].map(t=>{const y=P+t*(H-2*P),v=mx-t*(mx-mn);return `<line x1="${P}" y1="${y}" x2="${W-P}" y2="${y}" stroke="#27313a" stroke-width="1"/><text x="${P+3}" y="${y-4}" fill="#65717c" font-size="10">${Math.round(v)}</text>`}).join("");
-  svg.innerHTML=grid+series.map(([k,c,w])=>{const pts=data.map((d,i)=>d[k]==null?null:[X(i),Y(d[k])]).filter(Boolean).map(p=>p.join(",")).join(" ");return `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${pts}" vector-effect="non-scaling-stroke"/>`}).join("");
+  svg.innerHTML=grid+series.map(([k,c,w])=>{return TrailHealth.segments(data.map(d=>d[k])).map(seg=>seg.length===1?`<circle cx="${X(seg[0].i)}" cy="${Y(seg[0].v)}" r="3" fill="${c}"/>`:`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${seg.map(p=>[X(p.i),Y(p.v)].join(",")).join(" ")}" vector-effect="non-scaling-stroke"/>`).join("")}).join("");
+}
+
+
+function externalVo2RefFromUi(){
+  const source=$("externalVo2Source")?.value||"",raw=Number($("externalVo2Value")?.value);
+  return{source,value:source&&Number.isFinite(raw)&&raw>=20&&raw<=80?raw:null};
+}
+function saveExternalVo2Ref(){const ref=externalVo2RefFromUi();safeLocalSet(VO2_REF_STORE,ref);renderVo2Reference()}
+function restoreExternalVo2Ref(){
+  const ref=safeLocalGet(VO2_REF_STORE,null);
+  if(ref){$("externalVo2Source").value=ref.source||"";$("externalVo2Value").value=ref.value??""}
+  renderVo2Reference();
+}
+function currentExternalVo2Ref(){
+  const saved=safeLocalGet(VO2_REF_STORE,null);
+  if(saved?.source&&Number.isFinite(Number(saved.value)))return{source:saved.source,value:Number(saved.value)};
+  return externalVo2RefFromUi();
+}
+function renderVo2Reference(){
+  const ref=currentExternalVo2Ref(),g=latestWellnessValue(["vo2max"]);
+  if($("vo2RefSummary")){$("vo2RefSummary").textContent=ref?.value?`${ref.source} ${fmt.format(ref.value)}`:"INGEN EXTERN";$("vo2RefSummary").className=`training-status ${ref?.value?"done":"idle"}`}
+  if($("vo2RefNote"))$("vo2RefNote").textContent=ref?.value?`Garmin ${g?fmt.format(g.value):"—"} · ${ref.source} ${fmt.format(ref.value)}. Skillnaden behandlas som skillnad mellan estimat/modeller – inte automatiskt som fitnessförändring. Trail Engine är separat.`:"Ingen extern VO₂-referens sparad. Du kan lägga in t.ex. WHOOP eller laboratorievärde lokalt.";
+  if($("vo2ContextNote")){const ext=ref?.value?` · ${ref.source} ${fmt.format(ref.value)}`:"";$("vo2ContextNote").textContent=`Garmin senaste ${g?fmt.format(g.value):"—"}${ext}. En förändring på 1 punkt kan vara normal variation i ett passbaserat estimat. Trail Engine används separat för bas/durability/återhämtning och påverkas inte av Garmin VO₂max.`}
 }
 
 function drawVO2Chart(){
@@ -4527,7 +2681,7 @@ function renderFeedbackTrends(){
 function renderHealthTrends(){
   const tbody=$("healthTrendRows");
   if(!tbody)return;
-  const keys=["hrv","hrvSDNN","restingHR","sleepSecs","sleepScore","sleepQuality","avgSleepingHR","spO2","respiration","steps","readiness","weight"];
+  const keys=["hrv","hrvSDNN","restingHR","systolic","diastolic","sleepSecs","sleepScore","sleepQuality","avgSleepingHR","spO2","respiration","steps","readiness","weight"];
   const rows=[];
   for(const key of keys){
     const latest=latestMetric(key);
@@ -4545,21 +2699,6 @@ function renderHealthTrends(){
   tbody.innerHTML=rows.length?rows.join(""):'<tr><td colspan="5" class="small">Inga relevanta wellnessfält hittades.</td></tr>';
   const available=wellnessInventory(28).filter(x=>x.available).length;
   $("healthTrendNote").textContent=`${available} relevanta wellnessfält hittades de senaste 28 dagarna. Sleep Quality visas separat från Sleep Score och dubbelräknas inte i Recovery. Readiness behandlas som ett generellt Intervals-fält.`;
-}
-function drawBodyBatteryChart(){
-  const svg=$("bodyBatteryChart");
-  if(!svg)return;
-  const maxVals=metricValues("BodyBatteryMax",28),minVals=metricValues("BodyBatteryMin",28);
-  const dateSet=[...new Set([...maxVals.map(x=>x.date),...minVals.map(x=>x.date)])].sort();
-  if(!dateSet.length){
-    svg.innerHTML='<text x="20" y="115" fill="#8e9aa5" font-size="14">Body Battery saknas i Intervals wellness.</text>';
-    $("bodyBatteryNote").textContent="Lägg till/aktivera BodyBatteryMin och BodyBatteryMax i Intervals om Garmin levererar dessa fält.";
-    return;
-  }
-  const maxMap=new Map(maxVals.map(x=>[x.date,x.value])),minMap=new Map(minVals.map(x=>[x.date,x.value]));
-  const data=dateSet.map(d=>({max:maxMap.get(d)??null,min:minMap.get(d)??null}));
-  drawLines(svg,data,[["max","#73e2a7",3],["min","#8fc7ff",2]],false);
-  $("bodyBatteryNote").textContent=`${dateSet.length} dagar med Body Battery-data under senaste 28 dagarna.`;
 }
 function renderWellnessInventory(){
   const box=$("wellnessInventory");
@@ -4591,8 +2730,11 @@ function renderFocus(){
   if(long<90)bullets.push(`Långpasskapacitet är huvudprioritet: längsta löppasset senaste 28 dagar är ${Math.round(long)} min.`);
   else bullets.push(`Långpasskapaciteten är på väg upp: längsta löppasset senaste 28 dagar är ${Math.round(long)} min.`);
   bullets.push(`Nuvarande löpvolym motsvarar cirka ${fmt.format(km28/4)} km/vecka.`);
-  bullets.push(`Yoga: ${yog} pass/28 dagar. Yoga behålls som permanent rörlighet, balans och bål/robusthet.`);
-  if(str<4)bullets.push(`Separat progressiv styrka är låg (${str} pass/28 dagar). Målet i basfasen blir två korta hemstyrkepass per vecka.`);
+  const prefs=planPreferencesFromUi();
+  bullets.push(`Yoga: ${yog} pass/28 dagar. Vald veckorytm är ${prefs.yoga_count} yoga/vecka; yoga används primärt för återhämtning/stretch.`);
+  bullets.push(`Styrka: ${str} pass/28 dagar. Vald veckorytm är ${prefs.gym_count} gympass/vecka (${strengthSchedule().map(x=>`${x.letter} ${dayName(x.offset)}`).join(" · ")||"inga"}).`);
+  const expectedStrength28=prefs.gym_count*4;
+  if(expectedStrength28>0 && str<Math.max(2,expectedStrength28*.5))bullets.push(`Styrkekontinuiteten är låg jämfört med vald rytm (${str} av cirka ${expectedStrength28} pass/28 dagar).`);
   bullets.push("Ökning sker främst via lätt Z1–Z2-volym och längre tid på benen, inte genom fler hårda pass.");
   $("focusBox").innerHTML=bullets.map(x=>`• ${esc(x)}`).join("<br>");
 }
@@ -4661,6 +2803,44 @@ function activityIntervalHtml(intervals){
     </div>`;
   }).join("");
 }
+
+function strengthSetTableHtml(data){
+  if(!data?.sets?.length)return"";
+  const active=data.sets.filter(x=>x.set_type==="ACTIVE");
+  if(!active.length)return"";
+  return `<div class="strength-set-table-wrap"><table class="strength-set-table">
+    <thead><tr><th>Set</th><th>Övning</th><th class="num">Reps</th><th class="num">Vikt</th><th class="num">Volym</th></tr></thead>
+    <tbody>${active.map((x,i)=>`<tr>
+      <td>${i+1}</td>
+      <td>${esc(x.exercise||"Övning")}</td>
+      <td class="num">${x.repetitions??"—"}</td>
+      <td class="num">${x.weight_kg!=null?`${fmt.format(x.weight_kg)} kg`:"—"}</td>
+      <td class="num">${x.volume_kg?`${Math.round(x.volume_kg)} kg`:"—"}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+function strengthActivitySection(a){
+  if(!isStrength(a))return"";
+  const d=a._strength_fit||strengthFitCache[String(a.id)]||null;
+  const kg=n(a,["kg_lifted"])??d?.volume_kg??null;
+  const rpe=n(a,["icu_rpe"]);
+  const srpe=rpe!=null?Math.round((secs(a)/60)*rpe):null;
+  const cards=[
+    kg!=null?statCard(`${Math.round(kg)} kg`,"Extern volym"):null,
+    d?.active_sets!=null?statCard(String(d.active_sets),"Aktiva set"):null,
+    d?.total_reps!=null?statCard(String(d.total_reps),"Repetitioner"):null,
+    d?.max_weight_kg?statCard(`${fmt.format(d.max_weight_kg)} kg`,"Tyngsta registrerade vikt"):null,
+    srpe!=null?statCard(String(srpe),"Session-RPE load"):null
+  ].filter(Boolean).join("");
+  const table=strengthSetTableHtml(d);
+  return `<div class="activity-detail-section strength-detail-section">
+    <h3>Styrkebelastning · Garmin FIT</h3>
+    ${cards?`<div class="activity-detail-feedback">${cards}</div>`:""}
+    ${table}
+    <div class="activity-raw-note">Intervals Training Load/HR-load visas separat. För styrketräning följer Trail Coach även extern volym (reps × vikt), set och session-RPE eftersom puls ensam underskattar den lokala muskulära belastningen. Exakta övningsnamn kommer från FIT-kategori/subtyp när Garmin loggat dem.</div>
+  </div>`;
+}
+
 function renderActivityDetail(a,{loading=false,messages=null}={}){
   $("activityDetailDate").textContent=dateOf(a)||"—";
   $("activityDetailTitle").textContent=s(a,["name"],"Aktivitet");
@@ -4670,7 +2850,8 @@ function renderActivityDetail(a,{loading=false,messages=null}={}){
   if(secs(a))hero.push(statCard(duration(secs(a)),"Tid"));
   if(km(a))hero.push(statCard(`${fmt.format(km(a))} km`,"Distans"));
   if(elevation(a))hero.push(statCard(`${Math.round(elevation(a))} m`,"Höjdmeter"));
-  if(load(a))hero.push(statCard(fmt.format(load(a)),"Training Load"));
+  if(load(a))hero.push(statCard(fmt.format(load(a)),"Intervals Load"));
+  if(isStrength(a)&&n(a,["kg_lifted"])!=null)hero.push(statCard(`${Math.round(n(a,["kg_lifted"]))} kg`,"Lyft volym"));
 
   const avgHr=n(a,["average_heartrate","avg_hr"]);
   const maxHr=n(a,["max_heartrate","max_hr"]);
@@ -4744,6 +2925,7 @@ function renderActivityDetail(a,{loading=false,messages=null}={}){
     <div class="activity-detail-hero">${hero.join("")||statCard("—","Ingen sammanfattning")}</div>
     ${feedback.length?`<div class="activity-detail-section"><h3>Garmin / post-workout feedback</h3><div class="activity-detail-feedback">${feedback.join("")}</div></div>`:""}
     ${rows?`<div class="activity-detail-section"><h3>Statistik</h3><div class="activity-detail-grid">${rows}</div></div>`:""}
+    ${strengthActivitySection(a)}
     ${zonesHtml?`<div class="activity-detail-section"><h3>Pulszoner</h3><div class="activity-zones">${zonesHtml}</div></div>`:""}
     ${intervalHtml?`<div class="activity-detail-section"><h3>Intervaller / laps</h3><div class="interval-list">${intervalHtml}</div></div>`:""}
     ${desc?`<div class="activity-detail-section"><h3>Beskrivning</h3><div class="activity-note-box">${esc(desc)}</div></div>`:""}
@@ -4768,10 +2950,18 @@ async function openActivityDetail(a){
     const merged={...a,...detail};
     const score=garminExecutionScoreFromActivity(merged) ?? await fetchGarminExecutionScore(merged);
     if(score!=null)merged.ExecutionScore=score;
+    if(isStrength(merged)){
+      const sd=await fetchGarminStrengthData(merged).catch(()=>null);
+      if(sd)merged._strength_fit=sd;
+    }
     renderActivityDetail(merged,{loading:false,messages});
   }catch(e){
     const score=await fetchGarminExecutionScore(a).catch(()=>null);
-    const merged=score!=null?{...a,ExecutionScore:score}:a;
+    const merged=score!=null?{...a,ExecutionScore:score}:{...a};
+    if(isStrength(merged)){
+      const sd=await fetchGarminStrengthData(merged).catch(()=>null);
+      if(sd)merged._strength_fit=sd;
+    }
     renderActivityDetail(merged,{loading:false});
   }
 }
@@ -4809,7 +2999,7 @@ function renderBaseline(){
   $("baseYoga").textContent=activities.length?fmt.format(b.yogaPerWeek):"—";
   if(activities.length){
     const sm=$("strengthMode")?.value||"home";
-    $("planCoachNote").textContent=`Planmotorn utgår från cirka ${Math.round(b.weeklyMin)} löpmin/vecka och ett längsta pass på ${Math.round(b.longMin)} min. Yoga planeras normalt 3 gånger/vecka och ${sm==="gym"?"gymstyrka":"hemstyrka"} normalt 2 gånger/vecka. Vecka 4 blir återhämtningsvecka.`;
+    $("planCoachNote").textContent=`Planmotorn utgår från cirka ${Math.round(b.weeklyMin)} löpmin/vecka och ett längsta pass på ${Math.round(b.longMin)} min. Veckorytm: ${strengthScheduleLabel()}. Yoga räknas primärt som återhämtning/stretch. Vecka 4 blir återhämtningsvecka.`;
   }
   else $("planCoachNote").textContent="Ingen baseline ännu.";
 }
@@ -4820,6 +3010,7 @@ function strengthKindFromName(name){
   const x=String(name||"").toLowerCase();
   if(x.includes("styrka a")||x.includes("strength a"))return"strengthA";
   if(x.includes("styrka b")||x.includes("strength b"))return"strengthB";
+  if(x.includes("styrka c")||x.includes("strength c"))return"strengthC";
   return null;
 }
 function canonicalStrengthBase(kind,mode="gym"){
@@ -4839,12 +3030,29 @@ function canonicalStrengthBase(kind,mode="gym"){
     {exercise:"Hantelpress eller bänkpress",reps:8,reps_per_side:false,seconds:50,rest_seconds:45,notes:""},
     {exercise:"Farmers carry",reps:0,reps_per_side:false,seconds:40,rest_seconds:60,notes:"stabil bål och hållning"}
   ];
+  if(mode==="gym" && kind==="strengthC")return[
+    {exercise:"Latsdrag eller assisterad pull-up",reps:8,reps_per_side:false,seconds:50,rest_seconds:60,notes:"RPE 6–7"},
+    {exercise:"Lutande hantelpress",reps:8,reps_per_side:false,seconds:50,rest_seconds:60,notes:""},
+    {exercise:"Enarms kabelrodd",reps:10,reps_per_side:true,seconds:50,rest_seconds:45,notes:"per sida"},
+    {exercise:"Hantelpress över huvudet",reps:8,reps_per_side:false,seconds:50,rest_seconds:60,notes:""},
+    {exercise:"Face pull",reps:12,reps_per_side:false,seconds:45,rest_seconds:45,notes:""},
+    {exercise:"Pallof press",reps:10,reps_per_side:true,seconds:45,rest_seconds:45,notes:"per sida"},
+    {exercise:"Farmers carry",reps:0,reps_per_side:false,seconds:40,rest_seconds:60,notes:"stabil bål"}
+  ];
   if(mode==="home" && kind==="strengthA")return[
     {exercise:"Split squat",reps:8,reps_per_side:true,seconds:50,rest_seconds:40,notes:"per ben"},
     {exercise:"Enbens RDL",reps:8,reps_per_side:true,seconds:50,rest_seconds:40,notes:"per ben"},
     {exercise:"Enbens tåhävning",reps:12,reps_per_side:true,seconds:45,rest_seconds:30,notes:"per ben"},
     {exercise:"Soleus",reps:15,reps_per_side:true,seconds:45,rest_seconds:30,notes:"per ben"},
     {exercise:"Sidoplanka",reps:0,reps_per_side:true,seconds:60,rest_seconds:45,notes:"30 s per sida"}
+  ];
+  if(mode==="home" && kind==="strengthC")return[
+    {exercise:"Armhävning",reps:10,reps_per_side:false,seconds:45,rest_seconds:40,notes:""},
+    {exercise:"Skivstångsrodd",reps:10,reps_per_side:false,seconds:50,rest_seconds:45,notes:""},
+    {exercise:"Axelpress",reps:8,reps_per_side:false,seconds:45,rest_seconds:45,notes:""},
+    {exercise:"Sidoplanka",reps:0,reps_per_side:true,seconds:60,rest_seconds:40,notes:"30 s per sida"},
+    {exercise:"Dead bug",reps:8,reps_per_side:true,seconds:45,rest_seconds:30,notes:"per sida"},
+    {exercise:"Suitcase carry",reps:0,reps_per_side:true,seconds:50,rest_seconds:45,notes:"per sida"}
   ];
   return[
     {exercise:"Step-up",reps:8,reps_per_side:true,seconds:50,rest_seconds:40,notes:"per ben"},
@@ -4897,7 +3105,7 @@ function strengthStepsToGarminDescription(name,steps){
 function ensureStrengthPlanStructure(p,defaultSets=2){
   if(!p || sportFamily(p.type)!=="strength")return p;
   const mode=p.strength_mode || (String(p.name||"").toLowerCase().includes("gym")?"gym":"home");
-  const kind=p.kind==="strengthA"||p.kind==="strengthB" ? p.kind : strengthKindFromName(p.name);
+  const kind=["strengthA","strengthB","strengthC"].includes(p.kind) ? p.kind : strengthKindFromName(p.name);
   if(!kind)return p;
   if(!Array.isArray(p.strength_steps)||!p.strength_steps.length)p.strength_steps=canonicalStrengthSteps(kind,mode,defaultSets);
   p.strength_mode=mode;
@@ -4986,8 +3194,9 @@ ${s}x
 Belastning: RPE 6–7. Lämna 2–4 repetitioner i reserv. Kontrollerad excentrisk fas.`;
 }
 function strengthDescriptionForMode(kind,sets=3,mode="home"){
+  const letter=kind==="strengthA"?"A":kind==="strengthB"?"B":"C";
   return strengthStepsToGarminDescription(
-    `Trail Coach · ${mode==="gym"?"Gymstyrka":"Hemstyrka"} ${kind==="strengthA"?"A":"B"}`,
+    `Trail Coach · ${mode==="gym"?"Gymstyrka":"Hemstyrka"} ${letter}`,
     canonicalStrengthSteps(kind,mode,sets)
   );
 }
@@ -4997,6 +3206,7 @@ function strengthDescriptionFromName(name,sets=2,preferredMode=null){
   const mode=preferredMode || (x.includes("gymstyrka")||x.includes("fullt gym") ? "gym" : "home");
   if(x.includes("styrka a")||x.includes("hemstyrka a")||x.includes("gymstyrka a"))return strengthDescriptionForMode("strengthA",sets,mode);
   if(x.includes("styrka b")||x.includes("hemstyrka b")||x.includes("gymstyrka b"))return strengthDescriptionForMode("strengthB",sets,mode);
+  if(x.includes("styrka c")||x.includes("hemstyrka c")||x.includes("gymstyrka c"))return strengthDescriptionForMode("strengthC",sets,mode);
   return null;
 }
 
@@ -5007,13 +3217,14 @@ function median(values){
   return a.length%2?a[m]:(a[m-1]+a[m])/2;
 }
 function sportFamily(type){
-  const t=String(type||"").toLowerCase();
+  const t=String(type&&typeof type==="object"?typeOf(type):type||"").toLowerCase();
   if(t.includes("run"))return"run";
   if(t.includes("ski"))return"ski";
   if(t.includes("weight")||t.includes("strength"))return"strength";
   if(t.includes("yoga"))return"yoga";
   if(t.includes("hike")||t.includes("walk"))return"hike";
   if(t.includes("ride")||t.includes("bike"))return"ride";
+  if(t.includes("row"))return"row";
   return t||"other";
 }
 function historicalLoadRate(type,days=42){
@@ -5025,7 +3236,7 @@ function historicalLoadRate(type,days=42){
     let l=null;
     // Running load priority in Trail Coach is HR-oriented: HR load best predicts the
     // load the completed Garmin activity will receive in Intervals.
-    if(family==="run"||family==="ski")l=n(a,["hr_load"]);
+    if(family==="run"||family==="ski"||family==="row"||family==="ride")l=n(a,["hr_load"]);
     if(l==null||l<=0)l=n(a,["icu_training_load","training_load","load"]);
     if(l==null||l<=0)continue;
     const rate=l/mins;
@@ -5033,7 +3244,7 @@ function historicalLoadRate(type,days=42){
   }
   const med=median(rates);
   if(med!=null)return{rate:med,samples:rates.length,source:family==="run"||family==="ski"?"historisk HR-load":"historisk load"};
-  const fallback={run:.86,ski:.82,strength:.12,yoga:.04,hike:.35,ride:.75}[family];
+  const fallback={run:.86,ski:.82,strength:.12,yoga:.04,hike:.35,ride:.75,row:.72}[family];
   return fallback!=null?{rate:fallback,samples:0,source:"fallback"}:null;
 }
 function plannedIntensityFactor(p){
@@ -5059,7 +3270,7 @@ function estimatePlannedTrainingLoad(p){
 }
 function pairingTargetForType(type){
   const f=sportFamily(type);
-  return(f==="run"||f==="ski")?"HR":null;
+  return(f==="run"||f==="ski"||f==="row"||f==="ride")?"HR":null;
 }
 function pairingEstimate(p){
   const hist=historicalLoadRate(p?.type,42);
@@ -5081,10 +3292,11 @@ function tinyHash(text){
 }
 function stablePlanExternalId(p){
   if(p?.external_id && String(p.external_id).startsWith("tc2-"))return String(p.external_id);
+  const stableKind=p?.kind&&!['coach','custom','external'].includes(p.kind)?p.kind:normalizedWorkoutName(p?.name||"");
   const key=[
     p?.date||"",
     sportFamily(p?.type||""),
-    p?.kind&&p.kind!=="coach"?p.kind:normalizedWorkoutName(p?.name||"")
+    stableKind
   ].join("|");
   return `tc2-${p?.date||"date"}-${sportFamily(p?.type||"other")}-${tinyHash(key)}`;
 }
@@ -5099,16 +3311,10 @@ function resolveExistingPlannedEvent(existing,p){
     const byExt=workouts.find(e=>s(e,["external_id"],"")===ext);
     if(byExt)return byExt;
   }
-  const exact=workouts.find(e=>dateOf(e)===p.date && s(e,["name"],"")===p.name);
-  if(exact)return exact;
-
-  const same=workouts.filter(e=>dateOf(e)===p.date && sameSportForPairing(e,p));
-  const tc=same.filter(e=>s(e,["name"],"").startsWith("Trail Coach"));
-  if(tc.length===1)return tc[0];
-
-  const ranked=same.map(e=>({e,score:nameTokenSimilarity(s(e,["name"],""),p.name)}))
-    .sort((a,b)=>b.score-a.score);
-  if(ranked[0]?.score>=0.50)return ranked[0].e;
+  const stable=stablePlanExternalId(p),byStable=workouts.find(e=>s(e,["external_id"],"")===stable);if(byStable)return byStable;
+  const exact=workouts.filter(e=>dateOf(e)===p.date&&sameSportForPairing(e,p)&&s(e,["name"],"")===p.name);
+  if(exact.length===1)return exact[0];
+  if(exact.length>1)throw new Error("Flera identiska pass finns i Intervals; granska kalendern först.");
   return null;
 }
 function planExpectedForVerification(p){
@@ -5126,15 +3332,62 @@ function verifyPlanItemAgainstEvent(p,e){
   if(!sameSportForPairing(e,p))reasons.push(`sport ${typeOf(e)} ≠ ${p.type}`);
   if(s(e,["name"],"")!==p.name)reasons.push("namn skiljer");
   const pm=Math.round(Number(p.mins)||0),em=scheduleEventMinutes(e);
-  if(pm&&em&&Math.abs(pm-em)>2)reasons.push(`tid ${em} ≠ ${pm} min`);
+  if(pm&&(!em||Math.abs(pm-em)>2))reasons.push(`tid ${em} ≠ ${pm} min${sportFamily(p.type)==="strength"?" (strukturerad styrketid)":""}`);
   return{ok:reasons.length===0,reason:reasons.join(", "),event:e};
 }
 
 function findExistingPlannedEvent(existing,p){
   return resolveExistingPlannedEvent(existing,p);
 }
+
+function strengthStepCycleSeconds(steps){
+  if(!Array.isArray(steps))return 0;
+  return steps.reduce((q,st)=>q+Math.max(10,Number(st?.seconds)||45)+Math.max(0,Number(st?.rest_seconds)||0),0);
+}
+function normalizedStrengthDescription(p){
+  if(sportFamily(p?.type)!=="strength")return p?.description||"";
+  const steps=Array.isArray(p?.strength_steps)?p.strength_steps:[];
+  if(!steps.length)return p?.description||"";
+  const target=Math.max(5,Math.round(Number(p?.mins)||0))*60;
+  const cycle=strengthStepCycleSeconds(steps);
+  if(!cycle||!target)return strengthStepsToGarminDescription(p.name,steps)||p.description||"";
+
+  // Repeat the complete programmed exercise cycle, then use a short warm-up filler
+  // so Intervals Workout Builder's parsed duration matches the planned minutes.
+  let reps=Math.max(1,Math.min(4,Math.floor((target-180)/cycle)));
+  if(reps<1)reps=1;
+  while(reps>1 && cycle*reps>target+120)reps--;
+  let filler=Math.max(0,target-cycle*reps);
+  // If the remainder is tiny, distribute it as an explicit easy transition instead
+  // of changing exercise prescription.
+  const lines=[`${p.name} · Garmin-guidat`];
+  if(filler>=30)lines.push(`- ${Math.round(filler)}s Lugn uppvärmning`);
+  if(reps>1)lines.push(`${reps}x`);
+  for(const st of steps){
+    if(!st?.exercise)continue;
+    const repsTxt=Number(st.reps)>0?`${Number(st.reps)}x `:"";
+    const side=st.reps_per_side?" per sida":"";
+    const sec=Math.max(10,Number(st.seconds)||45);
+    const rest=Math.max(0,Number(st.rest_seconds)||0);
+    lines.push(`- ${repsTxt}${st.exercise}${side} ${sec}s press lap`);
+    if(rest)lines.push(`- Vila ${rest}s`);
+  }
+  lines.push("","Tryck LAP när arbetssteget är klart. Belastning: RPE 6–7 om inget annat anges.");
+  p._tc_strength_cycle_repeats=reps;
+  p._tc_strength_parsed_seconds=cycle*reps+filler;
+  return lines.join("\n");
+}
+function preparePlanItemForPublish(p){
+  if(!p)return p;
+  if(sportFamily(p.type)==="strength"){
+    ensureStrengthPlanStructure(p,2);
+    p.description=normalizedStrengthDescription(p);
+  }
+  return p;
+}
+
 function plannedEventPayload(p,externalId=null){
-  if(sportFamily(p?.type)==="strength")ensureStrengthPlanStructure(p,2);
+  preparePlanItemForPublish(p);
   const pe=pairingEstimate(p);
   const payload={
     start_date_local:p.date+"T00:00:00",
@@ -5159,9 +3412,10 @@ function makeDescription(kind,mins,mode){
   if(kind==="ski_easy")return `${m} min lugn längdskidåkning. Håll huvuddelen i Z1-Z2, teknik och avslappnad åkning.`;
   if(kind==="ski_quality")return `${m} min längd. 15 min lugnt, därefter 6 x 3 min kontrollerat Z3 med 2 min lätt mellan, lugn avslutning.`;
   if(kind==="ski_long")return `${m} min lugn längdskidåkning Z1-Z2. Fokus på jämn aerob belastning och energiintag.`;
-  if(kind==="yoga")return `Yoga · ${m} min\nRörlighet, balans, bålstabilitet och kontrollerad styrka. Behåll ditt vanliga yogaupplägg.`;
+  if(kind==="yoga")return `Yoga · ${m} min\nÅterhämtning, stretch, rörlighet och lugn bål/balans. Håll passet återhämtande.`;
   if(kind==="strengthA")return strengthDescriptionForMode("strengthA",3,$("strengthMode")?.value||"home");
   if(kind==="strengthB")return strengthDescriptionForMode("strengthB",3,$("strengthMode")?.value||"home");
+  if(kind==="strengthC")return strengthDescriptionForMode("strengthC",3,$("strengthMode")?.value||"home");
   return `${m} min planerat pass.`;
 }
 function eventType(kind,mode){
@@ -5172,12 +3426,135 @@ function eventType(kind,mode){
   return "Run";
 }
 function eventBadge(type){
-  const t=type.toLowerCase();if(t.includes("run"))return"run";if(t.includes("weight")||t.includes("strength"))return"strength";if(t.includes("ski"))return"ski";if(t.includes("yoga"))return"recovery";return"recovery";
+  const t=type.toLowerCase();if(t.includes("run"))return"run";if(t.includes("weight")||t.includes("strength"))return"strength";if(t.includes("ski"))return"ski";if(t.includes("row")||t.includes("ride")||t.includes("bike"))return"run";if(t.includes("yoga"))return"recovery";return"recovery";
 }
 function targetLabel(kind){
   if(kind==="easy")return"Z2-dominant HR";if(kind==="hills")return"6×2 min Z3 HR";if(kind==="long")return"Z1–Z2 HR";
-  if(kind==="recovery")return"Z1 HR";if(kind==="yoga")return"Rörlighet/robusthet";if(kind.startsWith("strength"))return"Teknik/RPE 6–7";if(kind.startsWith("ski"))return kind==="ski_quality"?"Z3-block":"Z1–Z2";return"—";
+  if(kind==="recovery")return"Z1 HR";if(kind==="yoga")return"Återhämtning/stretch";if(kind.startsWith("strength"))return"Teknik/RPE 6–7";if(kind.startsWith("ski"))return kind==="ski_quality"?"Z3-block":"Z1–Z2";return"—";
 }
+
+function dayName(offset){
+  return["mån","tis","ons","tor","fre","lör","sön"][Number(offset)]||"—";
+}
+function planPreferencesFromUi(){
+  return{
+    gym_count:Math.max(0,Math.min(3,Number($("gymCount")?.value||2))),
+    gym_days:{A:Number($("gymDayA")?.value||1),B:Number($("gymDayB")?.value||4),C:Number($("gymDayC")?.value||2)},
+    yoga_count:Math.max(0,Math.min(3,Number($("yogaCount")?.value||2))),
+    yoga_days:[Number($("yogaDay1")?.value||0),Number($("yogaDay2")?.value||5),Number($("yogaDay3")?.value||2)]
+  };
+}
+function savePlanPreferences(){
+  const p=planPreferencesFromUi();safeLocalSet(PLAN_PREFS_STORE,p);syncTrainingPreferenceUi();renderStrengthReference();renderBaseline();return p;
+}
+function restorePlanPreferences(){
+  const p=safeLocalGet(PLAN_PREFS_STORE,null);
+  if(p){
+    $("gymCount").value=String(p.gym_count??2);
+    $("gymDayA").value=String(p.gym_days?.A??1);$("gymDayB").value=String(p.gym_days?.B??4);$("gymDayC").value=String(p.gym_days?.C??2);
+    $("yogaCount").value=String(p.yoga_count??2);
+    $("yogaDay1").value=String(p.yoga_days?.[0]??0);$("yogaDay2").value=String(p.yoga_days?.[1]??5);$("yogaDay3").value=String(p.yoga_days?.[2]??2);
+  }
+  syncTrainingPreferenceUi();
+}
+function syncTrainingPreferenceUi(){
+  const p=planPreferencesFromUi();
+  document.querySelectorAll("[data-gym-slot]").forEach(el=>{const n=Number(el.dataset.gymSlot),off=n>p.gym_count;el.classList.toggle("slot-disabled",off);const s=el.querySelector("select");if(s)s.disabled=off});
+  document.querySelectorAll("[data-yoga-slot]").forEach(el=>{const n=Number(el.dataset.yogaSlot),off=n>p.yoga_count;el.classList.toggle("slot-disabled",off);const s=el.querySelector("select");if(s)s.disabled=off});
+}
+function strengthSchedule(){
+  const p=planPreferencesFromUi(),letters=["A","B","C"];
+  return letters.slice(0,p.gym_count).map(letter=>({kind:`strength${letter}`,letter,offset:Number(p.gym_days[letter])}));
+}
+function yogaSchedule(){const p=planPreferencesFromUi();return p.yoga_days.slice(0,p.yoga_count).map(Number)}
+function strengthScheduleLabel(){
+  const p=planPreferencesFromUi();
+  const gyms=strengthSchedule().map(x=>`${x.letter} ${dayName(x.offset)}`).join(" · ")||"inga gympass";
+  const yog=yogaSchedule().map((d,i)=>`${i+1} ${dayName(d)}`).join(" · ")||"ingen yoga";
+  return `${p.gym_count} gym/vecka (${gyms}) · ${p.yoga_count} yoga/vecka (${yog})`;
+}
+
+
+function constraintFromUi(){
+  return{
+    run_restriction:$("runRestriction")?.value||"normal",
+    replacement_primary:$("replacementPrimary")?.value||"Rowing",
+    replacement_secondary:$("replacementSecondary")?.value||"Ride",
+    until:$("constraintUntil")?.value||"",
+    note:$("constraintNote")?.value?.trim()||""
+  };
+}
+function constraintIsActive(c=constraintFromUi()){
+  if(!c||c.run_restriction==="normal")return false;
+  if(c.until&&c.until<iso(new Date()))return false;
+  return true;
+}
+function saveConstraintPrefs({message=true}={}){
+  const c=constraintFromUi();safeLocalSet(TEMP_CONSTRAINT_STORE,c);renderConstraintState();
+  if(message)$("constraintMsg").textContent=constraintIsActive(c)?`Begränsning sparad${c.until?` till ${c.until}`:""}. Tillämpa på ett lokalt utkast innan publicering.`:"Normal träning sparad.";
+  return c;
+}
+function restoreConstraintPrefs(){
+  const c=safeLocalGet(TEMP_CONSTRAINT_STORE,null);
+  if(c){
+    $("runRestriction").value=c.run_restriction||"normal";$("replacementPrimary").value=c.replacement_primary||"Rowing";
+    $("replacementSecondary").value=c.replacement_secondary||"Ride";$("constraintUntil").value=c.until||"";$("constraintNote").value=c.note||"";
+  }
+  renderConstraintState();
+}
+function renderConstraintState(){
+  if(!$("constraintBadge"))return;
+  const c=constraintFromUi(),active=constraintIsActive(c),panel=document.querySelector(".constraint-panel");
+  panel?.classList.toggle("active",active);
+  panel?.classList.toggle("tc-force-show",active||panel?.classList.contains("tc-force-show"));
+  $("constraintBadge").textContent=active?(c.run_restriction==="no_running"?"PAUSA LÖPNING":"INGEN TEKNISK TRAIL"):"NORMAL";
+  $("constraintBadge").className=`training-status ${active?"candidate":"idle"}`;
+  $("applyConstraint").disabled=!localPlan.length||!active;
+  if(active){
+    const p=c.replacement_primary==="Rowing"?"roddmaskin":"inomhuscykel",s=c.replacement_secondary==="Rowing"?"roddmaskin":"inomhuscykel";
+    $("constraintMsg").textContent=`Aktiv${c.until?` till ${c.until}`:""} · primärt ${p}, alternativ ${s}. Använd bara alternativ som är smärtfria.`;
+  }
+  if($("tcPlanHome"))renderPlanCockpit();
+}
+function replacementWorkoutDescription(p,secondary){
+  const m=Math.round(Number(p.mins)||0),secondaryLabel=secondary==="Rowing"?"roddmaskin":"inomhuscykel";
+  const base=`Tillfällig låg-impact-ersättning för: ${p.original_name||p.name}\nAlternativ om detta inte känns bra: ${secondaryLabel}.\nAvbryt/byt om smärta ökar.`;
+  if(p.kind==="hills")return `${base}\n\n- 10m Z1-Z2 HR\n5x\n- 2m Z3 HR\n- 2m Z1 HR\n- ${Math.max(5,m-30)}m Z1-Z2 HR`;
+  return `${base}\n\n- ${m}m Z1-Z2 HR intensity=active`;
+}
+function convertRunPlanEvent(p,c){
+  if(sportFamily(p.type)!=="run")return false;
+  if(c.run_restriction==="no_trail"){
+    p.original_name=p.original_name||p.name;p.original_type=p.original_type||p.type;p.type="Run";
+    p.name=p.name.replace(/trail/ig,"platt/löpband").replace(/Backuthållighet/ig,"Löpband · kontrollerat");
+    p.description=`Undvik teknisk trail tillfälligt.\n\n${p.description}`;
+    p.source="Trail Coach · omprioritering";p.status=p.week===1||p.status==="PUBLISHED"?"READY":p.status;p.target="HR · platt/löpband";
+    return true;
+  }
+  if(c.run_restriction==="no_running"){
+    const primary=c.replacement_primary||"Rowing",secondary=c.replacement_secondary||"Ride";
+    p.original_name=p.original_name||p.name;p.original_type=p.original_type||p.type;
+    p.type=primary;p.name=`Trail Coach · ${primary==="Rowing"?"Rodd":"Inomhuscykel"} · ersätter ${p.kind||"löpning"}`;
+    p.mins=primary==="Rowing"?Math.min(Number(p.mins)||45,p.kind==="long"?60:50):Math.min(Number(p.mins)||45,p.kind==="long"?90:60);
+    p.description=replacementWorkoutDescription(p,secondary);p.source="Trail Coach · omprioritering";
+    p.status=p.week===1||p.status==="PUBLISHED"?"READY":p.status;p.target="Z1–Z2 HR · låg impact";p.planned_load=null;
+    return true;
+  }
+  return false;
+}
+function applyConstraintToLocalPlan({quiet=false}={}){
+  const c=constraintFromUi();
+  if(!constraintIsActive(c)){if(!quiet)$("constraintMsg").textContent="Ingen aktiv begränsning att tillämpa.";renderConstraintState();return 0}
+  let changed=0;for(const p of localPlan)if(convertRunPlanEvent(p,c))changed++;
+  if(changed){localPlan.sort((a,b)=>a.date.localeCompare(b.date));renderPlan();renderPlanCommandCenter();$("pushWeek1").disabled=!apiKey;$("pushAll4").disabled=!apiKey}
+  if(!quiet)$("constraintMsg").textContent=changed?`${changed} löppass i det lokala utkastet har omprioriterats. Granska innan publicering.`:"Inga löppass i utkastet behövde ändras.";
+  renderConstraintState();return changed;
+}
+function clearConstraintPrefs(){
+  $("runRestriction").value="normal";$("constraintUntil").value="";$("constraintNote").value="";saveConstraintPrefs({message:false});
+  $("constraintMsg").textContent="Tillfällig begränsning återställd. Befintligt utkast återställs inte automatiskt – bygg/hämta planen igen vid behov.";renderConstraintState();
+}
+
 function buildPlan(){
   if(!activities.length)return planMsg("Ingen träningsdata är laddad.","err");
   const start=parseDate($("planStart").value);if(!start)return planMsg("Välj startdatum.","err");
@@ -5185,7 +3562,7 @@ function buildPlan(){
   const baseLong=Math.max(60,Math.min(90,Math.round(b.longMin/5)*5));
   let longProg=[baseLong+5,baseLong+15,baseLong+25,baseLong];
   let easyProg=[40,45,45,35],qualityProg=[40,45,50,35],recProg=[25,30,30,25];
-  let strengthSets=3,yogaDays=[0,2,4],strengthDays=[0,4];
+  let strengthSets=3,yogaDays=yogaSchedule(),strengthSlots=strengthSchedule();
 
   if(phase==="build"){
     longProg=longProg.map((x,i)=>x+(i<3?10:0));easyProg=[45,50,50,40];qualityProg=[45,50,55,40];
@@ -5199,16 +3576,16 @@ function buildPlan(){
   if(phase==="taper"){
     longProg=[Math.max(60,baseLong-5),Math.max(55,baseLong-15),50,40];
     easyProg=[35,30,30,25];qualityProg=[40,35,30,25];recProg=[20,20,20,15];
-    strengthSets=2;yogaDays=[1,4];strengthDays=[0];
+    strengthSets=2;yogaDays=yogaSchedule().slice(0,Math.min(2,yogaSchedule().length));strengthSlots=strengthSchedule().slice(0,Math.min(1,strengthSchedule().length));
   }
   if(phase==="recovery"){
     longProg=[Math.max(55,baseLong-10),Math.max(55,baseLong-10),baseLong,Math.max(50,baseLong-15)];
     easyProg=[30,35,35,30];qualityProg=[30,35,35,30];recProg=[20,20,25,20];
-    strengthSets=2;yogaDays=[1,4];strengthDays=[0];
+    strengthSets=2;yogaDays=yogaSchedule().slice(0,Math.min(2,yogaSchedule().length));strengthSlots=strengthSchedule().slice(0,Math.min(1,strengthSchedule().length));
   }
   if(phase==="race"){
     longProg=[50,45,35,30];easyProg=[30,30,25,20];qualityProg=[35,30,25,20];recProg=[20,20,15,15];
-    strengthSets=1;yogaDays=[1,4];strengthDays=[];
+    strengthSets=1;yogaDays=yogaSchedule().slice(0,Math.min(1,yogaSchedule().length));strengthSlots=[];
   }
 
   const startMonday=weekStart(start);localPlan=[];
@@ -5217,15 +3594,13 @@ function buildPlan(){
     const longOffset=(longDow+6)%7;
     const longDate=addDays(ws,longOffset);
     const sunday=addDays(ws,6);
-    const recoveryDate=(iso(sunday)===iso(longDate))?addDays(ws,5):sunday;
+    const recoveryDate=(iso(sunday)===iso(longDate))?addDays(ws,5):sunday; // Saturday if long run is Sunday
 
     yogaDays.forEach(offset=>localPlan.push(makePlanEvent(addDays(ws,offset),"yoga",phase==="taper"||phase==="recovery"?25:30,"Trail Coach · Yoga",mode,w+1,"Coach")));
-    strengthDays.forEach((offset,idx)=>{
-      const kind=idx%2===0?"strengthA":"strengthB";
+    strengthSlots.forEach(slot=>{
+      const kind=slot.kind,offset=slot.offset,letter=slot.letter;
       const isGym=strengthMode==="gym";
-      const name=kind==="strengthA"
-        ? `Trail Coach · ${isGym?"Gymstyrka":"Hemstyrka"} A`
-        : `Trail Coach · ${isGym?"Gymstyrka":"Hemstyrka"} B`;
+      const name=`Trail Coach · ${isGym?"Gymstyrka":"Hemstyrka"} ${letter}`;
       const mins=(phase==="taper"||phase==="recovery")?(isGym?30:20):(isGym?40:25);
       const ev=makePlanEvent(addDays(ws,offset),kind,mins,name,mode,w+1,"Coach");
       ev.strength_mode=strengthMode;
@@ -5241,9 +3616,10 @@ function buildPlan(){
     localPlan.push(makePlanEvent(recoveryDate,"recovery",recProg[w],mode==="winter"?"Trail Coach · Kort återhämtningslöpning":"Trail Coach · Återhämtningslöpning",mode,w+1,"Coach"));
   }
   localPlan.sort((a,b)=>a.date.localeCompare(b.date));
+  applyConstraintToLocalPlan({quiet:true});
   renderPlan();$("pushWeek1").disabled=false;$("pushAll4").disabled=false;
   const engine=phaseEngine();
-  planMsg(`4 veckor byggda · fas ${phaseLabel(phase)} · läge ${mode==="winter"?"längdskidor":"trail"} · styrka ${strengthMode==="gym"?"fullt gym":"hemgym"}. ${localPlan.length} pass lokalt. ${$("planPhase").value==="auto"?`Auto confidence ${engine.confidence}%.`:"Manuell fas."} Detta är ett lokalt utkast. Inget skrivs till Intervals förrän du väljer Publicera aktiv vecka.`,"ok");
+  planMsg(`4 veckor byggda · fas ${phaseLabel(phase)} · läge ${mode==="winter"?"längdskidor":"trail"} · styrka ${strengthMode==="gym"?"fullt gym":"hemgym"} · ${strengthScheduleLabel()}. ${localPlan.length} pass lokalt. ${$("planPhase").value==="auto"?`Auto confidence ${engine.confidence}%.`:"Manuell fas."} Detta är ett lokalt utkast. Inget skrivs till Intervals förrän du väljer Publicera aktiv vecka.`,"ok");
 }
 function makePlanEvent(date,kind,mins,name,mode,week,source){
   return{
@@ -5258,9 +3634,10 @@ async function fetchPlan(){
   $("fetchPlan").disabled=true;planMsg("Hämtar kalenderhändelser från Intervals.icu …");
   try{
     const r=await icu(`/athlete/0/events?oldest=${oldest}&newest=${newest}`);
-    calendarEvents=Array.isArray(r.data)?r.data:[];
+    if(!Array.isArray(r.data))throw new Error("Ogiltigt kalendersvar; det lokala utkastet behålls.");
+    calendarEvents=r.data;
     const planned=calendarEvents.filter(e=>s(e,["category"],"")==="WORKOUT").map(e=>({
-      id:e.id,date:dateOf(e),kind:"external",mins:Math.round((n(e,["moving_time"])||0)/60),
+      id:e.id,event_id:e.id,date:dateOf(e),kind:"external",mins:Math.round((n(e,["moving_time"])||0)/60),
       name:s(e,["name"],"Planerat pass"),type:s(e,["type"],"Other"),target:"Intervals.icu",
       description:s(e,["description"],""),planned_load:n(e,["icu_training_load"]),week:0,source:"Intervals",status:"PUBLISHED",external_id:s(e,["external_id"],"")
     }));
@@ -5269,24 +3646,47 @@ async function fetchPlan(){
   }catch(e){planMsg(`Kunde inte hämta planen: HTTP ${e?.status||"?"} ${e?.body||e?.message||""}`,"err")}
   finally{$("fetchPlan").disabled=false}
 }
-async function pushPlanScope(scope="week1"){
-  if(!apiKey||!localPlan.length){
-    const t="Ingen lokal plan att publicera.";
-    planMsg(t,"warn");if($("publishResult"))$("publishResult").textContent=t;return false;
+function defaultManualWorkoutName(type){
+  const f=sportFamily(type);
+  return f==="row"?"Roddmaskin":f==="ride"?"Inomhuscykel":f==="run"?"Eget löppass":f==="strength"?"Eget styrkepass":f==="ski"?"Eget skidpass":f==="yoga"?"Yoga":f==="hike"?"Vandring":"Eget pass";
+}
+function manualWorkoutDescription(type,mins,name){
+  const m=Math.max(5,Math.round(Number(mins)||0)),f=sportFamily(type);
+  if(f==="row"||f==="ride"){
+    const label=f==="row"?"Roddmaskin":"Inomhuscykel";
+    if(m<15)return `${label} · ${m} min\n- ${m}m Z1-Z2 HR intensity=active`;
+    const warm=Math.min(5,Math.floor(m/4)),cool=warm,main=Math.max(5,m-warm-cool);
+    return `${label} · ${m} min · låg impact\n- ${warm}m Z1 HR intensity=warmup\n- ${main}m Z2 HR intensity=active\n- ${cool}m Z1 HR intensity=cooldown`;
   }
-  if(localPlan.every(x=>x.source==="Intervals")){
-    const t="Den lokala vyn är hämtad från Intervals och innehåller inga opublicerade ändringar.";
-    planMsg(t,"warn");if($("publishResult"))$("publishResult").textContent=t;return false;
-  }
+  return `${m} min ${name}`;
+}
+function markPlanItemDirty(p,reason="edited"){
+  if(!p)return;
+  if(p.status==="PUBLISHED")p.status="READY";
+  p._tc_dirty_reason=reason;
+}
+function publishablePlanItems(scope="week1",explicitItems=null){
+  const raw=Array.isArray(explicitItems)?explicitItems:(scope==="all"?[...localPlan]:activeLocalWeekItems());
+  return raw.filter(p=>p && p.status!=="PUBLISHED");
+}
 
-  const selected=scope==="all" ? [...localPlan] : activeLocalWeekItems();
+async function pushPlanScope(scope="week1",explicitItems=null){
+  if(publishInFlight||refreshInFlight){planMsg("En synk eller publicering pågår redan.","warn");return false;}
+  if(!apiKey){
+    const t="Inte ansluten till Intervals.";
+    planMsg(t,"warn");if($("publishResult"))$("publishResult").textContent=t;return false;
+  }
+  const selected=publishablePlanItems(scope,explicitItems);
+  if(selected.some(p=>!TrailHealth.day(p.date)||!Number.isFinite(Number(p.mins))||Number(p.mins)<5||Number(p.mins)>360||!p.name?.trim())){planMsg("Utkastet innehåller ett ogiltigt pass. Kontrollera datum, namn och längd.","err");return false;}
   if(!selected.length){
-    planMsg("Det finns inga pass i den aktiva veckan att publicera.","warn");return false;
+    const t="Det finns inga opublicerade ändringar i den valda omfattningen.";
+    planMsg(t,"warn");if($("publishResult"))$("publishResult").textContent=t;return false;
   }
 
-  const buttons=[scope==="all"?$("pushAll4"):$("pushWeek1"),$("publishReady")].filter(Boolean);
+  const manual=Array.isArray(explicitItems);publishInFlight=true;
+  const buttons=["addCustom","pushAll4","pushWeek1","publishReady","tcPlanPublish","tcPlanRefresh","fetchPlan","connect","disconnect","refresh","generatePlan","createDraftQuick","clearPlan","importCoachPlan"].map($).filter(Boolean);const previous=buttons.map(b=>b.disabled);
   buttons.forEach(b=>b.disabled=true);
-  const resultBox=$("publishResult");
+  const resultBox=$("publishResult"),cockpitBox=$("tcPlanActionMsg");
   const range=selected.map(x=>x.date).sort();
   const oldest=range[0],newest=range.at(-1);
   const progress=[];
@@ -5296,14 +3696,15 @@ async function pushPlanScope(scope="week1"){
     resultBox.innerHTML=`<b>Publicerar till Intervals …</b><div class="publish-checks">${
       progress.map(x=>`<div class="publish-check ${x.kind||""}">${esc(x.text)}</div>`).join("")
     }</div>`;
-    resultBox.className="notice";
+    resultBox.className="notice";if(cockpitBox){cockpitBox.innerHTML=resultBox.innerHTML;cockpitBox.className=resultBox.className;}
   };
   progress.push({text:`Förbereder ${selected.length} pass · ${oldest}–${newest}`});showProgress();
 
   try{
     // 1. Read current server state first.
     const existingR=await icu(`/athlete/0/events?oldest=${oldest}&newest=${newest}`);
-    const existing=Array.isArray(existingR.data)?existingR.data.filter(isWorkoutEvent):[];
+    if(!Array.isArray(existingR.data))throw new Error("Ogiltigt kalendersvar före skrivning.");
+    const existing=existingR.data.filter(isWorkoutEvent);
     progress.push({kind:"ok",text:`Läste ${existing.length} befintliga workouts från Intervals`});showProgress();
 
     let created=0,updated=0,writeErrors=0,pushWarnings=0;
@@ -5312,8 +3713,8 @@ async function pushPlanScope(scope="week1"){
     // 2. Deterministic writes: PUT known/matched event, POST new event.
     for(let i=0;i<selected.length;i++){
       const p=selected[i];
-      const ex=resolveExistingPlannedEvent(existing,p);
       try{
+        const ex=resolveExistingPlannedEvent(existing,p);
         let response;
         if(ex){
           const ext=s(ex,["external_id"],"")||stablePlanExternalId(p);
@@ -5347,14 +3748,15 @@ async function pushPlanScope(scope="week1"){
 
     // 3. Mandatory read-back. Never mark PUBLISHED before this succeeds.
     const verifyR=await icu(`/athlete/0/events?oldest=${oldest}&newest=${newest}`);
-    const server=Array.isArray(verifyR.data)?verifyR.data.filter(isWorkoutEvent):[];
+    if(!Array.isArray(verifyR.data))throw new Error("Ogiltigt verifieringssvar.");
+    const server=verifyR.data.filter(isWorkoutEvent);
     let verified=0,failed=0;
 
     for(const p of selected){
       let ev=null;
       if(p.event_id!=null)ev=server.find(x=>String(x.id)===String(p.event_id));
       if(!ev&&p.external_id)ev=server.find(x=>s(x,["external_id"],"")===p.external_id);
-      if(!ev)ev=resolveExistingPlannedEvent(server,p);
+      if(!ev){try{ev=resolveExistingPlannedEvent(server,p)}catch{ev=null}}
       let check=verifyPlanItemAgainstEvent(p,ev);
 
       if(check.ok && sportFamily(p.type)==="strength" && ev?.id!=null){
@@ -5386,7 +3788,7 @@ async function pushPlanScope(scope="week1"){
 
     // 4. Refresh visible Intervals view immediately.
     await fetchScheduleOverview({quiet:true});
-    renderPlan();renderPlanCommandCenter();renderNextUp();
+    renderPlan();renderPlanCommandCenter();renderPlanCockpit();renderNextUp();
 
     const ok=failed===0&&writeErrors===0&&verified===selected.length;
     const summary=`${verified}/${selected.length} verifierade i Intervals · ${created} skapade · ${updated} uppdaterade`+
@@ -5394,17 +3796,17 @@ async function pushPlanScope(scope="week1"){
       (failed||writeErrors?` · ${failed+writeErrors} fel`:"");
     progress.unshift({kind:ok?"ok":"err",text:summary});
     showProgress();
-    if(resultBox)resultBox.className=`notice ${ok?"ok":"err"}`;
+    if(resultBox)resultBox.className=`notice ${ok?"ok":"err"}`;if(cockpitBox){cockpitBox.innerHTML=resultBox?.innerHTML||summary;cockpitBox.className=`notice ${ok?"ok":"err"}`;}
     planMsg(ok?`Publicering verifierad. ${summary}`:`Publiceringen blev inte komplett. ${summary}` ,ok?"ok":"err");
     return ok;
   }catch(e){
     const text=`Publicering misslyckades före verifiering: HTTP ${e?.status||"?"} ${e?.body||e?.message||""}`;
     planMsg(text,"err");
-    if(resultBox){resultBox.textContent=text;resultBox.className="notice err"}
+    if(resultBox){resultBox.textContent=text;resultBox.className="notice err"}if(cockpitBox){cockpitBox.textContent=text;cockpitBox.className="notice err"}
     return false;
   }finally{
-    buttons.forEach(b=>b.disabled=false);
-    renderPlanCommandCenter();
+    publishInFlight=false;buttons.forEach((b,i)=>b.disabled=previous[i]);
+    renderPlan();renderPlanCommandCenter();renderPlanCockpit();updateManualPublishButton();
   }
 }
 
@@ -5414,6 +3816,7 @@ function garminTestMsg(text,kind=""){
 }
 
 async function sendGarminTest(){
+  if(publishInFlight||refreshInFlight)return garminTestMsg("Vänta tills pågående synk/publicering är klar.","warn");
   if(!apiKey)return garminTestMsg("Anslut till Intervals.icu först.","err");
   const d=$("garminTestDate").value;
   if(!d)return garminTestMsg("Välj ett testdatum.","err");
@@ -5558,11 +3961,54 @@ async function verifyGarminTest(){
   }
 }
 
-function addCustom(){
-  const d=$("customDate").value,name=$("customName").value.trim(),mins=Number($("customMins").value),type=$("customType").value;
-  if(!d||!name||!mins)return planMsg("Fyll i datum, namn och minuter för eget pass.","warn");
-  localPlan.push({date:d,kind:"custom",mins,name,type,target:"Eget",description:`${mins} min ${name}`,week:1,source:"Eget",status:"READY",external_id:`tc2-${d}-custom-${Date.now()}`});
-  localPlan.sort((a,b)=>a.date.localeCompare(b.date));renderPlan();$("pushWeek1").disabled=!apiKey;$("pushAll4").disabled=!apiKey;planMsg("Eget pass tillagt i den lokala planen.","ok");
+async function addCustom(){
+  const d=$("customDate").value;
+  let name=$("customName").value.trim();
+  const mins=Number($("customMins").value),type=$("customType").value;
+  if(publishInFlight||refreshInFlight)return planMsg("Vänta tills pågående synk/publicering är klar.","warn");
+  if(!TrailHealth.day(d)||!Number.isFinite(mins)||mins<5||mins>360)return planMsg("Fyll i giltigt datum och 5–360 minuter för eget pass.","warn");
+  if(!name)name=defaultManualWorkoutName(type);
+
+  const item={
+    date:d,kind:"custom",mins:Math.round(mins),name,type,
+    target:["row","ride"].includes(sportFamily(type))?"Z1–Z2 HR":"Eget",
+    description:manualWorkoutDescription(type,mins,name),
+    source:"Eget",status:"READY"
+  };
+  item.external_id=stablePlanExternalId(item);
+  localPlan.push(item);
+  localPlan.sort((a,b)=>a.date.localeCompare(b.date));
+
+  const ws=iso(weekStart(parseDate(d)));
+  setSelectedPlanWeek(ws);
+  renderPlan();renderPlanCommandCenter();renderPlanCockpit();
+  $("pushWeek1").disabled=!apiKey;$("pushAll4").disabled=!apiKey;
+
+  if(!apiKey){
+    planMsg(`${name} sparat lokalt på ${d}. Anslut till Intervals och publicera vald vecka när du vill.`,"warn");
+    updateManualPublishButton();
+    return false;
+  }
+
+  const btn=$("addCustom");
+  btn.disabled=true;btn.textContent="Publicerar …";
+  planMsg(`Publicerar ${name} till Intervals …`,"");
+  try{
+    const ok=await pushPlanScope("manual",[item]);
+    if(ok){
+      planMsg(`${name} publicerad och verifierad i Intervals.`,"ok");
+      $("customName").value="";
+      return true;
+    }
+    planMsg(`${name} ligger kvar som lokalt utkast. Se publiceringsloggen för Intervals-felet.`,"err");
+    return false;
+  }finally{
+    btn.disabled=false;updateManualPublishButton();
+  }
+}
+function updateManualPublishButton(){
+  const btn=$("addCustom");if(!btn)return;
+  btn.textContent=apiKey?"Lägg till & publicera":"Spara lokalt";
 }
 function renderPlan(){
   const tbody=$("planRows"),cards=$("planCards");
@@ -5583,7 +4029,7 @@ function renderPlan(){
     <td><input value="${esc(p.name)}" data-i="${i}" data-field="name"></td>
     <td class="num"><input class="minsinput" type="number" min="5" max="360" value="${p.mins||0}" data-i="${i}" data-field="mins"></td>
     <td>${esc(p.target)}${estimatePlannedTrainingLoad(p)!=null?`<div class="pairing-load">Pair load ~${estimatePlannedTrainingLoad(p)}</div>`:""}</td><td>${esc(p.source)}</td>
-    <td><button class="danger" data-remove="${i}">×</button></td></tr>`;
+    <td>${st==="PUBLISHED"?`<span class="small">Hantera i Intervals</span>`:`<button class="danger" data-remove="${i}">×</button>`}</td></tr>`;
   }).join("");
 
   if(cards){
@@ -5608,10 +4054,11 @@ function renderPlan(){
           ${estimatePlannedTrainingLoad(p)!=null?`<span class="pairing-load">Load ~${estimatePlannedTrainingLoad(p)}</span>`:""}
           <span>${esc(p.source)}</span>
         </div>
-        <div class="plan-mobile-actions"><button class="danger" data-mobile-remove="${i}">Ta bort</button></div>
+        <div class="plan-mobile-actions">${st==="PUBLISHED"?`<span class="small">Hantera borttagning i Intervals</span>`:`<button class="danger" data-mobile-remove="${i}">Ta bort</button>`}</div>
       </div>`;
     }).join("");
     cards.querySelectorAll("input[data-mobile-date]").forEach(el=>el.addEventListener("change",e=>{
+      if(publishInFlight){renderPlan();return;}
       const i=Number(e.currentTarget.dataset.mobileDate);
       const current=localPlan[i];
       if(!current)return;
@@ -5624,13 +4071,17 @@ function renderPlan(){
         return;
       }
       current.date=newDate;
+      markPlanItemDirty(current,"date");
       localPlan.sort((a,b)=>a.date.localeCompare(b.date));
       renderPlan();
       planMsg(`Pass flyttat till ${newDate}. Ändringen följer med när veckan skickas till Intervals.`,"ok");
     }));
 
     cards.querySelectorAll("button[data-mobile-remove]").forEach(el=>el.addEventListener("click",e=>{
-      localPlan.splice(Number(e.currentTarget.dataset.mobileRemove),1);
+      if(publishInFlight)return;
+      const i=Number(e.currentTarget.dataset.mobileRemove),p=localPlan[i];
+      if(p?.status==="PUBLISHED")return planMsg("Publicerade pass tas inte bort lokalt. Ta bort dem i Intervals eller ändra dem och publicera på nytt.","warn");
+      localPlan.splice(i,1);
       renderPlan();
       $("pushWeek1").disabled=!localPlan.length||!apiKey;
       $("pushAll4").disabled=!localPlan.length||!apiKey;
@@ -5638,18 +4089,31 @@ function renderPlan(){
   }
 
   tbody.querySelectorAll("input[data-field]").forEach(el=>el.addEventListener("change",e=>{
-    const i=Number(e.target.dataset.i),f=e.target.dataset.field,v=f==="mins"?Number(e.target.value):e.target.value;
-    localPlan[i][f]=v;if(f==="mins")localPlan[i].description=makeDescription(localPlan[i].kind,v,resolveMode(localPlan[i].date));
+    if(publishInFlight){renderPlan();return;}
+    const i=Number(e.target.dataset.i),f=e.target.dataset.field,v=f==="mins"?Number(e.target.value):e.target.value,p=localPlan[i];
+    if(!p||(f==="date"&&!TrailHealth.day(v))||(f==="mins"&&(!Number.isFinite(v)||v<5||v>360))||(f==="name"&&!v.trim())){planMsg("Ogiltig ändring. Kontrollera fältet.","warn");renderPlan();return;}
+    p[f]=v;if(f==="mins")p.description=makeDescription(p.kind,v,resolveMode(p.date));
+    markPlanItemDirty(p,f);
     localPlan.sort((a,b)=>a.date.localeCompare(b.date));renderPlan();
   }));
-  tbody.querySelectorAll("button[data-remove]").forEach(el=>el.addEventListener("click",e=>{localPlan.splice(Number(e.target.dataset.remove),1);renderPlan();$("pushWeek1").disabled=!localPlan.length||!apiKey;$("pushAll4").disabled=!localPlan.length||!apiKey}));
+  tbody.querySelectorAll("button[data-remove]").forEach(el=>el.addEventListener("click",e=>{
+    if(publishInFlight)return;
+    const i=Number(e.currentTarget.dataset.remove),p=localPlan[i];
+    if(p?.status==="PUBLISHED")return planMsg("Publicerade pass tas inte bort lokalt. Ta bort dem i Intervals eller ändra dem och publicera på nytt.","warn");
+    localPlan.splice(i,1);renderPlan();$("pushWeek1").disabled=!localPlan.length||!apiKey;$("pushAll4").disabled=!localPlan.length||!apiKey;
+  }));
   const start=localPlan.map(x=>x.date).sort()[0],ws=weekStart(parseDate(start));
   const sums=[1,2,3,4].map(w=>{
     const list=localPlan.filter(p=>{const d=parseDate(p.date),wStart=addDays(ws,(w-1)*7),wEnd=addDays(wStart,7);return d>=wStart&&d<wEnd});
     return{w,n:list.length,mins:list.reduce((q,p)=>q+(Number(p.mins)||0),0),long:list.filter(p=>p.kind==="long"||p.kind==="ski_long").reduce((m,p)=>Math.max(m,p.mins||0),0)}
   });
   $("planSummary").innerHTML=sums.map(x=>`<div class="mini"><div class="v">${Math.round(x.mins)} min</div><div class="l">Vecka ${x.w} · ${x.n} pass${x.long?` · lång ${x.long}m`:""} · ${x.w===1?"AKTIV":"ROADMAP"}</div></div>`).join("");
+  const weekDirty=activeLocalWeekItems().some(x=>x.status!=="PUBLISHED");
+  const anyDirty=localPlan.some(x=>x.status!=="PUBLISHED");
+  if($("pushWeek1"))$("pushWeek1").disabled=!apiKey||!weekDirty;
+  if($("pushAll4"))$("pushAll4").disabled=!apiKey||!anyDirty;
   renderPlanCommandCenter();
+  renderPlanCockpit();
 }
 function clearPlan(){localPlan=[];importedCoachPlan=null;renderPlan();renderCoachImport();renderPlanCommandCenter();renderCoachFlow();$("pushWeek1").disabled=true;$("pushAll4").disabled=true;planMsg("Lokal plan rensad.")}
 
@@ -5725,7 +4189,11 @@ function coachSnapshot(){
   const sorted=[...activities].sort((a,b)=>dateOf(b).localeCompare(dateOf(a)));
   return{
     schema:"trailcoach-2026-27-coach-snapshot-v3",
+    app_version:APP_VERSION,
     generated_at:new Date().toISOString(),
+    training_preferences:planPreferencesFromUi(),
+    temporary_constraint:constraintFromUi(),
+    external_vo2_reference:currentExternalVo2Ref(),
     trail_engine:{
       current:trailEngineAt(new Date()),
       days_28_ago:trailEngineAt(dateAtOffset(28)),
@@ -5739,6 +4207,7 @@ function coachSnapshot(){
     planning_model:"adaptive weekly review + race-goal phase engine + optional 4-week roadmap",
     roadmap_status:roadmapState(),
     current_state:currentLoadState(),
+    health_history:tc3History(365),
     health_recovery:{
       engine:recoveryEngine(),
       latest:Object.fromEntries(Object.keys(WELLNESS_METRICS).map(k=>[k,latestMetric(k)])),
@@ -5776,6 +4245,7 @@ function coachSnapshot(){
       note:"paired_event_id is the only official Intervals pair signal used by Trail Coach. Heuristic candidates are reported separately and never treated as official pairing."
     },
     activity_feedback_28d:feedbackSummary(28),
+    strength_28d:strengthVolumeSummary(28),
     recent_activities:sorted.slice(0,60).map(a=>({
       id:a.id,date:dateOf(a),name:s(a,["name"],""),type:typeOf(a),minutes:secs(a)/60,
       distance_km:km(a),elevation_m:elevation(a),training_load:load(a),
@@ -5793,6 +4263,7 @@ function coachSnapshot(){
       calories:n(a,["calories"]),hr_recovery:a.icu_hrr??null,
       hr_load:n(a,["hr_load"]),pace_load:n(a,["pace_load"]),power_load:n(a,["power_load"]),
       source:s(a,["source"],""),device_name:s(a,["device_name"],""),kg_lifted:n(a,["kg_lifted"]),
+      strength_fit:isStrength(a)?(strengthFitCache[String(a.id)]||null):null,
       custom_fields:a.customFields??null
     })),
     local_plan:localPlan,
@@ -5814,29 +4285,35 @@ function coachSnapshot(){
       compliance_percent:"number or null",
       load_signal:"green | amber | red",
       notes:["string"],
+      allowed_types:["TrailRun","Run","WeightTraining","NordicSki","Yoga","Hike","Rowing","Ride"],
       workouts:[{
-        date:"YYYY-MM-DD",type:"Run | TrailRun | WeightTraining | NordicSki | Yoga | Hike",
+        date:"YYYY-MM-DD",type:"Run | TrailRun | WeightTraining | NordicSki | Yoga | Hike | Rowing | Ride",
         name:"string",minutes:"number",target:"string",description:"Intervals workout text",
         planned_load:"optional number; leave null to let Trail Coach estimate pairing load",
         strength_mode:"optional: home | gym",
-        strength_steps:"REQUIRED for WeightTraining: [{exercise,reps,reps_per_side,seconds,rest_seconds,notes}]. Include complete steps for BOTH Gymstyrka A and Gymstyrka B when both are planned."
+        strength_steps:"REQUIRED for WeightTraining: [{exercise,reps,reps_per_side,seconds,rest_seconds,notes}]. Include complete steps for every planned Gymstyrka A, B and/or C.", allowed_types:["TrailRun","Run","WeightTraining","Yoga","NordicSki","Hike","Rowing","Ride"]
       }]
     }
   };
 }
 
-function exportSnapshot(){
-  if(!activities.length)return snapshotMessage("Ingen data laddad.","err");
-  const payload=coachSnapshot();
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  const shortDate=iso(new Date()).replaceAll("-","").slice(2);a.href=url;a.download=`TC_Snap_${shortDate}.json`;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  snapshotMessage("Coach Snapshot skapad. Ladda upp filen i ChatGPT för adaptiv analys.","ok");
+async function exportSnapshot(){
+  if(!activities.length&&!wellness.length&&!tc3BloodPressure.length)return snapshotMessage("Ingen data laddad.","err");
+  const btn=$("exportSnapshot");if(btn)btn.disabled=true;
+  snapshotMessage("Förbereder snapshot · hämtar Garmin styrkeset från FIT …","warn");
+  try{
+    await hydrateStrengthFitData(28).catch(()=>0);
+    const payload=coachSnapshot();
+    if(!payload?.training_preferences||!payload?.temporary_constraint||!payload?.strength_28d||payload.health_history?.daily?.length!==365)throw new Error("Snapshot-kontraktet är ofullständigt.");
+    const shortDate=iso(new Date()).replaceAll("-","").slice(2),name=`TC_Snap_${shortDate}.json`;tc3SnapshotFile=tc3MakeFile(payload,name);tc3Download(tc3SnapshotFile,name);$("tc3ShareSnapshot").disabled=!tc3CanShare(tc3SnapshotFile);
+    snapshotMessage(`Coach Snapshot ${APP_VERSION} skapad · 365 kalenderdagar, ${payload.health_history.intervals_days_with_record} Intervals-dagar och ${payload.health_history.manual_bp_days} lokala blodtrycksdagar.`,"ok");
+  }catch(e){
+    snapshotMessage(`Snapshot kunde inte skapas: ${e?.message||String(e)}`,"err");
+  }finally{if(btn)btn.disabled=!apiKey;}
 }
 
 async function copyCoachPrompt(){
-  const text="Analysera bifogad Trail Coach Snapshot. Bedöm mål/A-lopp, automatisk fas, Race Readiness, genomförande, CTL/ATL/Form, Trail Recovery, Trail Engine, Garmin VO₂max som separat referens, HRV, vilopuls, sömn, subjektiv check-in, löpvolym, höjdmeter, zonfördelning, långpass, yoga och styrka. Använd Garmin/Intervals post-workout feedback när den finns: icu_rpe, feel, validerat Garmin Execution Score, officiell Intervals-parning via paired_event_id och Trail Coach pairing candidates som separata mått, session_rpe och decoupling. Skilj på faktiska Intervals-fält och härledda Trail Coach-signaler. Justera nästa vecka. Om roadmap_status visar att ingen 4-veckorsroadmap skapats ska du inte anta att vecka 2–4 finns. För varje WeightTraining-pass ska strength_steps alltid fyllas i. Om både Gymstyrka A och B finns ska båda ha kompletta steg. Skapa en CoachPlan.json enligt requested_coach_output_schema.";
+  const text="Analysera bifogad Trail Coach Snapshot. Använd health_history för daterade mätvärden och datatäckning; jämför HRV, vilopuls och sömn över tid, håll rMSSD och SDNN åtskilda och lokala blodtrycksmätningar separata från Intervals. Null betyder saknas, förutsätt inte normalvärde. Gör ingen medicinsk diagnos eller träningsklarering från blodtryck eller Recovery-score. Ignorera gamla signaler som om de vore aktuella. Bedöm mål/A-lopp, automatisk fas, Race Readiness, genomförande, CTL/ATL/Form, Trail Recovery, Trail Engine, Garmin VO₂max och eventuell extern VO₂-referens som separata estimat, HRV, vilopuls, sömn, subjektiv check-in, löpvolym, höjdmeter, zonfördelning, långpass, yoga och styrka. För styrka: använd strength_28d, kg_lifted, strength_fit set/reps/vikt och session-RPE när de finns; bedöm inte styrkebelastning enbart från puls/HR-load. Respektera training_preferences för antal/dagar för Gym A/B/C och yoga. Yoga är primärt återhämtning/stretch. Respektera temporary_constraint strikt: vid no_running ska inga löppass ordineras förrän begränsningen löpt ut; använd låg-impact-alternativ som rodd/inomhuscykel endast om de är smärtfria. Vid no_trail ska teknisk trail undvikas. Använd Garmin/Intervals post-workout feedback när den finns: icu_rpe, feel, validerat Garmin Execution Score, officiell Intervals-parning via paired_event_id och Trail Coach pairing candidates som separata mått, session_rpe och decoupling. Skilj på faktiska Intervals-fält och härledda Trail Coach-signaler. Justera nästa vecka. Om roadmap_status visar att ingen 4-veckorsroadmap skapats ska du inte anta att vecka 2–4 finns. För varje WeightTraining-pass ska strength_steps alltid fyllas i. Om Gymstyrka A/B/C planeras ska varje valt pass ha kompletta steg. Skapa en CoachPlan.json enligt requested_coach_output_schema.";
   try{
     await navigator.clipboard.writeText(text);
     snapshotMessage("Instruktionen är kopierad. Ladda upp snapshot-filen i ChatGPT och klistra in instruktionen.","ok");
@@ -5863,11 +4340,24 @@ function strengthStepsToDescription(name,steps){
   return strengthStepsToGarminDescription(name,steps);
 }
 
+function validateCoachWorkouts(workouts,weekStartValue){
+  if(!Array.isArray(workouts)||!workouts.length||workouts.length>100)return {error:"CoachPlan måste innehålla 1–100 träningspass."};
+  const types=new Set(["TrailRun","Run","WeightTraining","NordicSki","Yoga","Hike","Rowing","Ride"]),keys=new Set(),out=[];
+  const ws=weekStartValue?TrailHealth.day(weekStartValue):null;if(weekStartValue&&!ws)return {error:"CoachPlan har ogiltigt startdatum."};
+  for(let i=0;i<workouts.length;i++){const w=workouts[i],date=TrailHealth.day(w?.date),minutes=TrailHealth.number(w?.minutes),name=typeof w?.name==="string"?w.name.trim():"",type=w?.type;
+    if(!date||!types.has(type)||!name||name.length>200||minutes==null||minutes<5||minutes>360)return {error:`Pass ${i+1}: ogiltigt datum, sport, namn eller längd (5–360 minuter). Ingen plan har ändrats.`};
+    if(ws&&(date<ws||date>TrailHealth.addDay(ws,27)))return {error:`Pass ${i+1}: datum utanför planens fyra veckor.`};
+    const key=`${date}|${sportFamily(type)}|${name.toLowerCase()}`;if(keys.has(key))return {error:`Pass ${i+1}: dubblerat pass. Ingen plan har ändrats.`};keys.add(key);out.push({...w,date,name,type,minutes:Math.round(minutes)});
+  }
+  return {workouts:out};
+}
 async function importCoachPlan(){
+  if(publishInFlight||refreshInFlight)return importMessage("Vänta tills pågående synk/publicering är klar.","warn");
   const input=$("coachPlanFile");
   const file=input.files?.[0];
   if(!file)return importMessage("Välj CoachPlan.json som du fått tillbaka från ChatGPT.","warn");
 
+  if(file.size>5*1024*1024){input.value="";return importMessage("CoachPlan är för stor (max 5 MB).","err");}
   let obj;
   try{
     obj=JSON.parse(await file.text());
@@ -5913,9 +4403,10 @@ async function importCoachPlan(){
     return importMessage("CoachPlan känns igen men saknar workouts-array.","err");
   }
 
+  const validated=validateCoachWorkouts(obj.workouts,obj.week_start);
+  if(validated.error){input.value="";return importMessage(validated.error,"err");}
   const normalized=[];
-  for(const w of obj.workouts){
-    if(!w.date||!w.type||!w.name||!Number(w.minutes))continue;
+  for(const w of validated.workouts){
     const isStrength=String(w.type).toLowerCase().includes("weight")||String(w.type).toLowerCase().includes("strength");
     const mode=String(w.strength_mode||"") || (String(w.name).toLowerCase().includes("gym")?"gym":"home");
     const skind=strengthKindFromName(w.name);
@@ -5948,7 +4439,7 @@ async function importCoachPlan(){
 
   // Link imported coach changes to already published Intervals events when possible.
   for(const p of normalized){
-    const ex=resolveExistingPlannedEvent(scheduleEvents,p);
+    let ex;try{ex=resolveExistingPlannedEvent(scheduleEvents,p);}catch(e){input.value="";return importMessage(e.message||"Flera matchande kalenderpass; granska först.","err");}
     if(ex){
       p.event_id=ex.id;
       p.external_id=s(ex,["external_id"],"")||stablePlanExternalId(p);
@@ -5957,12 +4448,15 @@ async function importCoachPlan(){
     }
   }
 
+  if(publishInFlight||refreshInFlight){input.value="";return importMessage("Synk pågår; importera filen när den är klar.","warn");}
   importedCoachPlan=obj;
 
   // Replace only next-week / READY items; keep week 2–4 as roadmap.
   const futureRoadmap=localPlan.filter(p=>planWeekNumber(p)>1 && p.status!=="READY");
   localPlan=[...normalized,...futureRoadmap].sort((a,b)=>a.date.localeCompare(b.date));
-  renderPlan();renderCoachImport();renderPlanCommandCenter();renderCoachFlow();
+  applyConstraintToLocalPlan({quiet:true});
+  selectedPlanWeekStart=null;
+  renderPlan();renderCoachImport();renderPlanCommandCenter();renderPlanCockpit();renderCoachFlow();
   $("pushWeek1").disabled=!apiKey;
   $("pushAll4").disabled=!apiKey;
   input.value="";
@@ -5982,6 +4476,7 @@ function exportData(){
     activities_count:activities.length,
     wellness_count:wellness.length,
     activities,wellness,
+    health_history:tc3History(365),
     athlete_profile:athleteProfile,
     data_audit:{diagnostics:healthDataDiagnostics(),raw_wellness_fields_28d:rawWellnessAudit(28),activity_custom_fields_28d:activityCustomFieldAudit(28)},
     calendar_events:calendarEvents,
@@ -5995,6 +4490,69 @@ function exportData(){
   msg("Export skapad. API-nyckeln är inte med i filen.","ok");
 }
 
+/* ---------- Trail Coach 3.0: iPhone health experience ---------- */
+const TC3_BP_STORE="trailcoach_v3_manual_bp_v1";
+let tc3BloodPressure=[],tc3HealthDays=28,tc3HealthKey="hrv_rmssd",tc3SelectedDay=null,tc3WeekDay=null,tc3LoadedWellnessDays=null,tc3HealthFile=null,tc3SnapshotFile=null;
+const tc3Format=(value,digits=1)=>value==null?"—":new Intl.NumberFormat("sv-SE",{maximumFractionDigits:digits}).format(value);
+function tc3History(days=365){return TrailHealth.buildHistory(wellness,tc3BloodPressure,{end:iso(new Date()),days,loadedDays:tc3LoadedWellnessDays,lastSync:tc3LoadedWellnessDays!=null&&lastRefreshAt?new Date(lastRefreshAt).toISOString():null});}
+function tc3MetricDisplay(key,value){const d=TrailHealth.metrics[key];return value==null?"—":`${tc3Format(value,d?.digits??1)}${d?.unit?` ${d.unit}`:""}`;}
+function tc3BpLabel(pair){return pair?`${tc3Format(pair.systolic,0)}/${tc3Format(pair.diastolic,0)}`:"—";}
+function tc3LatestBP(h){const synced=TrailHealth.recentPair(h),manual=h.daily.filter(d=>d.manual_blood_pressure).at(-1)?.manual_blood_pressure??null;return manual&&(!synced||manual.date>synced.date)?{...manual,source:"Manuell"}:synced;}
+function tc3DateLabel(date){return date?new Intl.DateTimeFormat("sv-SE",{day:"numeric",month:"short"}).format(parseDate(date)):"—";}
+function tc3Readings(){
+ const h=tc3History(365),today=iso(new Date());$("tc3Date").textContent=new Intl.DateTimeFormat("sv-SE",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+ const latestRow=[...h.daily].reverse().find(d=>d.intervals_record_present);const sync=$("tc3Sync");sync.textContent=latestRow?`Wellness ${tc3DateLabel(latestRow.date)}`:"Ingen synk";sync.classList.toggle("fresh",latestRow?.date===today);
+ const defs=[["hrv_rmssd","HRV"],["resting_hr","Vilopuls"],["sleep_hours","Sömn"]];
+ const cards=defs.map(([k,label])=>{const s=h.summary[k],v=s.latest,d=TrailHealth.metrics[k];return `<button class="tc3-reading" type="button" data-health-key="${k}"><span>${label}</span><strong>${v?tc3Format(v.value,d.digits):"—"} <em>${esc(d.unit)}</em></strong><small>${v?`${tc3DateLabel(v.date)} · ${s.windows[28].count}/28 dagar`:"Ingen mätning"}</small></button>`;});
+ const pair=tc3LatestBP(h);cards.push(`<button class="tc3-reading" type="button" data-health-key="blood_pressure"><span>Blodtryck</span><strong>${tc3BpLabel(pair)} <em>mmHg</em></strong><small>${pair?`${esc(tc3DateLabel(pair.date))} · ${esc(pair.source)}`:"Ingen mätning"}</small></button>`);$("tc3Readings").innerHTML=cards.join("");
+ const start=iso(weekStart(new Date())),days=Array.from({length:7},(_,i)=>TrailHealth.addDay(start,i));if(!days.includes(tc3WeekDay))tc3WeekDay=today;
+ const byDay=days.map(date=>({date,items:activities.filter(a=>dateOf(a)===date),minutes:activities.filter(a=>dateOf(a)===date).reduce((sum,a)=>sum+secs(a)/60,0)}));const max=Math.max(1,...byDay.map(x=>x.minutes));
+ $("tc3WeekTotal").textContent=tc3LoadedWellnessDays==null?"Ingen synk":`${tc3Format(byDay.reduce((n,x)=>n+x.minutes,0)/60,1)} h genomfört`;
+ const weekdays=["Mån","Tis","Ons","Tor","Fre","Lör","Sön"];$("tc3WeekStrip").innerHTML=byDay.map((x,i)=>`<button type="button" data-week-date="${x.date}" class="${x.date===today?"today":""}" aria-pressed="${x.date===tc3WeekDay}" aria-label="${weekdays[i]} ${x.date}, ${Math.round(x.minutes)} träningsminuter"><span>${weekdays[i]}</span><span class="tc3-bar" aria-hidden="true"><i style="height:${x.minutes/max*100}%"></i></span><span>${tc3LoadedWellnessDays==null?"—":x.date>today?"·":Math.round(x.minutes)}</span></button>`).join("");
+ const selected=byDay.find(x=>x.date===tc3WeekDay);$("tc3DayDetail").textContent=tc3LoadedWellnessDays==null?"Anslut för att se veckans genomförda aktiviteter.":selected?.items.length?`${tc3DateLabel(selected.date)} · ${selected.items.map(a=>`${s(a,["name"],typeOf(a)||"Aktivitet")} (${Math.round(secs(a)/60)} min)`).join(" · ")}`:`${tc3DateLabel(tc3WeekDay)} · ${tc3WeekDay>today?"Kommande dag":"Ingen registrerad aktivitet"}`;
+}
+function tc3OpenHealth(key){if(key&&($("tc3Metric").querySelector(`option[value="${key}"]`))){tc3HealthKey=key;$("tc3Metric").value=key;}activateTab("trends");tc3RenderHealth();requestAnimationFrame(()=>$("tc3HealthStudio").scrollIntoView({block:"start"}));}
+function tc3RenderHealth(){
+ const h=tc3History(tc3HealthDays),metric=TrailHealth.metrics[tc3HealthKey],bp=tc3HealthKey==="blood_pressure",series=TrailHealth.chartSeries(h,tc3HealthKey),lastDate=h.date_to;
+ const count=bp?h.daily.filter(d=>d.values.systolic!=null||d.values.diastolic!=null||d.manual_blood_pressure).length:h.daily.filter(d=>d.values[tc3HealthKey]!=null).length;
+ $("tc3HealthCoverage").textContent=`${count}/${h.requested_days} dagar`;$("tc3HealthCoverage").classList.toggle("fresh",count>0);
+ const v=bp?tc3LatestBP(h):h.summary[tc3HealthKey]?.latest;$("tc3Latest").innerHTML=v?`${bp?tc3BpLabel(v):tc3Format(v.value,metric.digits)} <span>${esc(bp?"mmHg":metric.unit)}</span>`:"—";
+ $("tc3LatestDate").textContent=v?`Senast ${v.date}${bp?` · ${v.source}`:""}`:"Ingen mätning i perioden";
+ let avg=bp?null:h.summary[tc3HealthKey]?.windows[tc3HealthDays]?.mean; if(bp){const paired=h.daily.filter(d=>d.values.systolic!=null&&d.values.diastolic!=null);if(paired.length){avg=`${tc3Format(paired.reduce((n,d)=>n+d.values.systolic,0)/paired.length,0)}/${tc3Format(paired.reduce((n,d)=>n+d.values.diastolic,0)/paired.length,0)}`;}}
+ $("tc3Mean").textContent=bp?(avg??"—"):tc3Format(avg,metric?.digits??1);$("tc3Count").textContent=bp?"Intervals · parade värden":`${count} mätningar`;
+ const picker=$("tc3DayPicker");picker.max=String(h.daily.length-1);if(!tc3SelectedDay||tc3SelectedDay<h.date_from||tc3SelectedDay>lastDate)tc3SelectedDay=lastDate;const cursor=Math.max(0,h.daily.findIndex(d=>d.date===tc3SelectedDay));picker.value=String(cursor);
+ $("tc3CursorDate").textContent=h.daily[cursor].date;const d=h.daily[cursor];let labels=[];if(bp){if(d.values.systolic!=null||d.values.diastolic!=null)labels.push(`Intervals: ${tc3Format(d.values.systolic,0)}/${tc3Format(d.values.diastolic,0)} mmHg`);if(d.manual_blood_pressure)labels.push(`Manuell: ${tc3BpLabel(d.manual_blood_pressure)} mmHg`);}else if(d.values[tc3HealthKey]!=null)labels.push(`${tc3MetricDisplay(tc3HealthKey,d.values[tc3HealthKey])} · Intervals`);$("tc3CursorValues").textContent=labels.join("  ·  ")||"Ingen mätning den här dagen.";
+ tc3DrawChart(h,series,cursor,bp?"mmHg":metric?.unit??"");$("tc3Legend").innerHTML=series.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.label)}</span>`).join("");
+ $("tc3HealthNote").textContent=`${tc3LoadedWellnessDays==null?"Intervals ej synkat i denna session.":`Intervals: ${tc3LoadedWellnessDays} dagar hämtade.`} Avbrott i grafen betyder att mätvärden saknas. ${bp?"Manuella värden visas separat; snittet gäller parade Intervals-mätningar.":"Inga saknade värden uppskattas."}`;
+ $("tc3HealthExport").disabled=tc3LoadedWellnessDays==null&&!tc3BloodPressure.length;
+ tc3RenderBP();
+}
+function tc3DrawChart(h,series,cursor,unit){
+ const svg=$("tc3HealthChart"),vals=series.flatMap(x=>x.values).filter(v=>v!=null&&Number.isFinite(v));const L=36,R=328,T=15,B=142,W=R-L,H=B-T;
+ if(!vals.length){svg.innerHTML='<text x="170" y="87" text-anchor="middle" fill="#a9c1b4" font-size="12">Inga mätvärden i perioden</text>';return;}
+ let lo=Math.min(...vals),hi=Math.max(...vals);const margin=Math.max((hi-lo)*.10,Math.abs(hi)*.015,.15);lo-=margin;hi+=margin;const X=i=>L+W*(h.daily.length===1?.5:i/(h.daily.length-1)),Y=v=>B-H*(v-lo)/(hi-lo);let bits=[];
+ for(let i=0;i<4;i++){const value=lo+(hi-lo)*i/3,y=Y(value);bits.push(`<path d="M${L} ${y.toFixed(2)}H${R}" stroke="#2b4239" stroke-width=".7"/><text x="${L-5}" y="${y+3}" text-anchor="end" font-size="8.5" fill="#a9c1b4">${esc(tc3Format(value,Math.abs(hi-lo)<8?1:0))}</text>`);}
+ if(unit)bits.push(`<text x="${L}" y="9" font-size="8" fill="#a9c1b4">${esc(unit)}</text>`);
+ for(const a of series){for(const seg of TrailHealth.segments(a.values)){if(seg.length>1&&!a.points)bits.push(`<polyline points="${seg.map(p=>`${X(p.i).toFixed(2)},${Y(p.v).toFixed(2)}`).join(" ")}" fill="none" stroke="${a.color}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`);for(const p of seg)if(a.points||seg.length===1||h.daily.length<=28||p.i===cursor)bits.push(`<circle cx="${X(p.i).toFixed(2)}" cy="${Y(p.v).toFixed(2)}" r="${p.i===cursor?3.5:a.points?2.3:1.55}" fill="${a.color}"/>`);}}
+ bits.push(`<path d="M${X(cursor)} ${T}V${B}" stroke="#d5e6db" stroke-opacity=".6" stroke-dasharray="3 3"/>`);
+ for(const i of [0,Math.floor((h.daily.length-1)/2),h.daily.length-1])bits.push(`<text x="${X(i)}" y="163" text-anchor="${i===0?"start":i===h.daily.length-1?"end":"middle"}" font-size="9" fill="#a9c1b4">${esc(h.daily[i].date.slice(5))}</text>`);
+ svg.innerHTML=bits.join("");svg.setAttribute("aria-label",`${tc3HealthKey==="blood_pressure"?"Blodtryck":TrailHealth.metrics[tc3HealthKey]?.label}, ${h.date_from}–${h.date_to}, välj dag med reglaget.`);
+}
+function tc3RenderBP(){const list=$("tc3BpList");list.innerHTML=[...tc3BloodPressure].sort((a,b)=>b.date.localeCompare(a.date)).map(rec=>`<div class="tc3-bp-row"><div><strong>${tc3BpLabel(rec)} mmHg</strong>${esc(rec.date)} · manuell</div><button type="button" class="danger" data-remove-bp="${rec.date}" aria-label="Ta bort blodtryck ${rec.date}">Ta bort</button></div>`).join("")||'<p class="small">Inga lokalt loggade mätningar.</p>';}
+function tc3SaveBP(){const rec=TrailHealth.validateBP({date:$("tc3BpDate").value,systolic:$("tc3BpSys").value,diastolic:$("tc3BpDia").value},iso(new Date()));if(!rec||rec.date<ago(364)){$("tc3BpStatus").textContent="Ange datum inom senaste 365 dagar och två positiva heltal; systoliskt ska vara högre än diastoliskt. Inget har sparats.";return;}
+ if(tc3BloodPressure.some(d=>d.date===rec.date)&&!confirm("Ersätta den tidigare lokala mätningen för detta datum?"))return;const next=[...tc3BloodPressure.filter(d=>d.date!==rec.date),rec].sort((a,b)=>a.date.localeCompare(b.date));if(!safeLocalSet(TC3_BP_STORE,next)){$("tc3BpStatus").textContent="Mätningen kunde inte sparas lokalt. Kontrollera Safari-lagring.";return;}tc3BloodPressure=next;tc3InvalidateExports();$("tc3BpStatus").textContent=`Mätning sparad lokalt för ${rec.date}.`;$("tc3BpSys").value="";$("tc3BpDia").value="";tc3HealthKey="blood_pressure";$("tc3Metric").value=tc3HealthKey;tc3SelectedDay=rec.date;tc3Readings();tc3RenderHealth();}
+function tc3RemoveBP(date){if(!confirm(`Ta bort den lokala blodtrycksmätningen för ${date}?`))return;const next=tc3BloodPressure.filter(d=>d.date!==date);if(!safeLocalSet(TC3_BP_STORE,next)){$("tc3BpStatus").textContent="Kunde inte spara ändringen.";return;}tc3BloodPressure=next;tc3InvalidateExports();$("tc3BpStatus").textContent="Mätningen har tagits bort.";tc3Readings();tc3RenderHealth();}
+function tc3MakeFile(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});return typeof File==="function"?new File([blob],name,{type:"application/json"}):blob;}
+function tc3Download(file,name){const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name||name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function tc3CanShare(file){try{return !!(file&&typeof File==="function"&&file instanceof File&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})));}catch{return false;}}
+async function tc3ShareFile(file,status){if(!tc3CanShare(file)){status.textContent="Fildelning stöds inte här. Använd den nedladdade JSON-filen i Filer.";return;}try{await navigator.share({files:[file]});status.textContent="Delningsbladet slutfördes.";}catch(e){if(e?.name!=="AbortError")status.textContent="Kunde inte öppna delning. Använd filen i Filer.";}}
+function tc3InvalidateExports(){tc3HealthFile=null;tc3SnapshotFile=null;if($("tc3ShareHealth"))$("tc3ShareHealth").disabled=true;if($("tc3ShareSnapshot"))$("tc3ShareSnapshot").disabled=true;}
+function tc3ExportHealth(){const data=tc3History(365),name=`TC_Health_${iso(new Date())}.json`;tc3HealthFile=tc3MakeFile(data,name);tc3Download(tc3HealthFile,name);$("tc3ShareHealth").disabled=!tc3CanShare(tc3HealthFile);$("tc3HealthNote").textContent=`Hälsoexport skapad: ${data.requested_days} kalenderdagar, ${data.intervals_days_with_record} Intervals-dagar, ${data.manual_bp_days} lokala blodtrycksdagar. Dela endast om du vill.`;}
+function tc3Init(){const stored=safeLocalGet(TC3_BP_STORE,[]);tc3BloodPressure=(Array.isArray(stored)?stored:[]).map(x=>TrailHealth.validateBP(x,iso(new Date()))).filter(Boolean);$("tc3BpDate").value=iso(new Date());$("tc3BpDate").max=iso(new Date());$("tc3BpDate").min=ago(364);const select=$("tc3Metric");const preferred=["hrv_rmssd","resting_hr","blood_pressure","sleep_hours","hrv_sdnn"];select.innerHTML=[...preferred,...Object.keys(TrailHealth.metrics).filter(k=>!preferred.includes(k)&&k!=="systolic"&&k!=="diastolic")].map(k=>`<option value="${k}">${esc(k==="blood_pressure"?"Blodtryck · Intervals & manuell":TrailHealth.metrics[k].label)}</option>`).join("");select.value=tc3HealthKey;
+ $("tc3OpenHealth").onclick=()=>tc3OpenHealth();$("tc3OpenCheckin").onclick=()=>$("saveCheckin").closest("section").scrollIntoView({block:"start",behavior:"smooth"});$("tc3Readings").onclick=e=>{const b=e.target.closest("[data-health-key]");if(b)tc3OpenHealth(b.dataset.healthKey);};$("tc3WeekStrip").onclick=e=>{const b=e.target.closest("[data-week-date]");if(b){tc3WeekDay=b.dataset.weekDate;tc3Readings();$("tc3WeekStrip").querySelector(`[data-week-date="${tc3WeekDay}"]`)?.focus({preventScroll:true});}};
+ $("tc3Period").onclick=e=>{const b=e.target.closest("[data-period]");if(!b)return;tc3HealthDays=Number(b.dataset.period);$("tc3Period").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));tc3SelectedDay=null;tc3RenderHealth();};select.onchange=()=>{tc3HealthKey=select.value;tc3RenderHealth();};$("tc3DayPicker").oninput=e=>{tc3SelectedDay=TrailHealth.addDay(iso(new Date()),1-tc3HealthDays+Number(e.target.value));tc3RenderHealth();};$("tc3BpSave").onclick=tc3SaveBP;$("tc3BpList").onclick=e=>{const b=e.target.closest("[data-remove-bp]");if(b)tc3RemoveBP(b.dataset.removeBp);};$("tc3HealthExport").onclick=tc3ExportHealth;$("tc3ShareHealth").onclick=()=>tc3ShareFile(tc3HealthFile,$("tc3HealthNote"));$("tc3ShareSnapshot").onclick=()=>tc3ShareFile(tc3SnapshotFile,$("snapshotMsg"));}
+
+
 document.querySelectorAll(".tabbtn").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.tab)));
 $("connect").onclick=connect;$("disconnect").onclick=disconnect;$("refresh").onclick=refreshAll;$("forgetKey").onclick=forgetSavedKey;
 $("refreshSchedule").onclick=()=>fetchScheduleOverview({quiet:false});
@@ -6003,6 +4561,32 @@ $("addGoal").onclick=addGoal;
 $("planPhase").addEventListener("change",()=>{renderPhaseEngine();renderRaceReadiness();});
 $("planMode").addEventListener("change",()=>renderPhaseEngine());
 $("strengthMode").addEventListener("change",()=>{renderStrengthReference();renderBaseline();});
+$("tcPlanWeekSelect").addEventListener("change",e=>setSelectedPlanWeek(e.target.value));
+$("tcPlanPublish").onclick=()=>pushPlanScope("week1");
+$("tcPlanRefresh").onclick=async()=>{
+  const hasDraft=localPlan.some(p=>p.status!=="PUBLISHED" && p.source!=="Intervals");
+  if(hasDraft && !window.confirm("Det finns lokala ändringar. Läsa in Intervals-planen och ersätta det lokala utkastet?"))return;
+  const ws=selectedPlanWeekStart||iso(weekStart(new Date()));
+  if($("planStart"))$("planStart").value=ws;
+  await fetchPlan();
+  selectedPlanWeekStart=chooseDefaultPlanWeek();
+  safeLocalSet(PLAN_SELECTED_WEEK_STORE,selectedPlanWeekStart);
+  await fetchScheduleOverview({quiet:true});
+  renderPlanCockpit();
+};
+$("tcOpenRhythm").onclick=()=>openAdvancedPlannerAt("#gymCount");
+$("tcOpenConstraint").onclick=()=>{const c=$("tcConstraintPanel");if(c){c.classList.add("tc-force-show");c.scrollIntoView({behavior:"smooth",block:"start"});}};
+
+["gymCount","gymDayA","gymDayB","gymDayC","yogaCount","yogaDay1","yogaDay2","yogaDay3"].forEach(id=>{
+  if($(id))$(id).addEventListener("change",()=>{savePlanPreferences();renderPlanCockpit();});
+});
+["runRestriction","replacementPrimary","replacementSecondary","constraintUntil","constraintNote"].forEach(id=>{
+  if($(id))$(id).addEventListener("change",()=>renderConstraintState());
+});
+$("saveConstraint").onclick=()=>saveConstraintPrefs();
+$("applyConstraint").onclick=()=>applyConstraintToLocalPlan();
+$("clearConstraint").onclick=clearConstraintPrefs;
+$("saveVo2Ref").onclick=saveExternalVo2Ref;
 $("activityDetailClose").onclick=closeActivityDetail;
 $("plannedWorkoutClose").onclick=closePlannedWorkoutDetail;
 $("activityDetailDialog").addEventListener("click",e=>{
@@ -6056,14 +4640,16 @@ $("autoRefresh").addEventListener("change",()=>{
 
 if($("appVersion"))$("appVersion").textContent=APP_VERSION;
 if($("appBuild"))$("appBuild").textContent=APP_BUILD;
-let trailEngineResizeTimer=null;
-window.addEventListener("resize",()=>{
-  clearTimeout(trailEngineResizeTimer);
-  trailEngineResizeTimer=setTimeout(()=>{renderTrailEngine();drawTrailEngineChart();},120);
-});
 
+
+restorePlanPreferences();
+restoreConstraintPrefs();
+restoreExternalVo2Ref();
+organizePlanPanels();
+renderPlanCockpit();
 restoreCoachLocalState();
-const nm=nextMonday();$("planStart").value=iso(nm);$("customDate").value=iso(nm);$("garminTestDate").value=iso(addDays(new Date(),1));
+tc3Init();
+const nm=nextMonday();$("planStart").value=iso(nm);$("customDate").value=iso(new Date());$("garminTestDate").value=iso(addDays(new Date(),1));updateManualPublishButton();
 $("goalDate").value="2027-08-28";
 renderAll();renderPlan();renderCoachImport();showInstallHint();
 try{
@@ -6094,7 +4680,5 @@ window.addEventListener("pageshow",e=>{
 window.addEventListener("focus",()=>maybeAutoRefresh("focus"));
 window.addEventListener("online",()=>maybeAutoRefresh("online"));
 scheduleAutoRefresh();
+
 })();
-</script>
-</body>
-</html>
