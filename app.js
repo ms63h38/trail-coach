@@ -3677,6 +3677,7 @@ async function pushPlanScope(scope="week1",explicitItems=null){
     planMsg(t,"warn");if($("publishResult"))$("publishResult").textContent=t;return false;
   }
   const selected=publishablePlanItems(scope,explicitItems);
+  if(selected.some(p=>!TrailHealth.day(p.date)||!Number.isFinite(Number(p.mins))||Number(p.mins)<5||Number(p.mins)>360||!p.name?.trim())){planMsg("Utkastet innehåller ett ogiltigt pass. Kontrollera datum, namn och längd.","err");return false;}
   if(!selected.length){
     const t="Det finns inga opublicerade ändringar i den valda omfattningen.";
     planMsg(t,"warn");if($("publishResult"))$("publishResult").textContent=t;return false;
@@ -3964,7 +3965,8 @@ async function addCustom(){
   const d=$("customDate").value;
   let name=$("customName").value.trim();
   const mins=Number($("customMins").value),type=$("customType").value;
-  if(!d||!mins||mins<5)return planMsg("Fyll i datum och minst 5 minuter för eget pass.","warn");
+  if(publishInFlight||refreshInFlight)return planMsg("Vänta tills pågående synk/publicering är klar.","warn");
+  if(!TrailHealth.day(d)||!Number.isFinite(mins)||mins<5||mins>360)return planMsg("Fyll i giltigt datum och 5–360 minuter för eget pass.","warn");
   if(!name)name=defaultManualWorkoutName(type);
 
   const item={
@@ -4056,6 +4058,7 @@ function renderPlan(){
       </div>`;
     }).join("");
     cards.querySelectorAll("input[data-mobile-date]").forEach(el=>el.addEventListener("change",e=>{
+      if(publishInFlight){renderPlan();return;}
       const i=Number(e.currentTarget.dataset.mobileDate);
       const current=localPlan[i];
       if(!current)return;
@@ -4075,6 +4078,7 @@ function renderPlan(){
     }));
 
     cards.querySelectorAll("button[data-mobile-remove]").forEach(el=>el.addEventListener("click",e=>{
+      if(publishInFlight)return;
       const i=Number(e.currentTarget.dataset.mobileRemove),p=localPlan[i];
       if(p?.status==="PUBLISHED")return planMsg("Publicerade pass tas inte bort lokalt. Ta bort dem i Intervals eller ändra dem och publicera på nytt.","warn");
       localPlan.splice(i,1);
@@ -4085,12 +4089,15 @@ function renderPlan(){
   }
 
   tbody.querySelectorAll("input[data-field]").forEach(el=>el.addEventListener("change",e=>{
+    if(publishInFlight){renderPlan();return;}
     const i=Number(e.target.dataset.i),f=e.target.dataset.field,v=f==="mins"?Number(e.target.value):e.target.value,p=localPlan[i];
+    if(!p||(f==="date"&&!TrailHealth.day(v))||(f==="mins"&&(!Number.isFinite(v)||v<5||v>360))||(f==="name"&&!v.trim())){planMsg("Ogiltig ändring. Kontrollera fältet.","warn");renderPlan();return;}
     p[f]=v;if(f==="mins")p.description=makeDescription(p.kind,v,resolveMode(p.date));
     markPlanItemDirty(p,f);
     localPlan.sort((a,b)=>a.date.localeCompare(b.date));renderPlan();
   }));
   tbody.querySelectorAll("button[data-remove]").forEach(el=>el.addEventListener("click",e=>{
+    if(publishInFlight)return;
     const i=Number(e.currentTarget.dataset.remove),p=localPlan[i];
     if(p?.status==="PUBLISHED")return planMsg("Publicerade pass tas inte bort lokalt. Ta bort dem i Intervals eller ändra dem och publicera på nytt.","warn");
     localPlan.splice(i,1);renderPlan();$("pushWeek1").disabled=!localPlan.length||!apiKey;$("pushAll4").disabled=!localPlan.length||!apiKey;
@@ -4333,11 +4340,24 @@ function strengthStepsToDescription(name,steps){
   return strengthStepsToGarminDescription(name,steps);
 }
 
+function validateCoachWorkouts(workouts,weekStartValue){
+  if(!Array.isArray(workouts)||!workouts.length||workouts.length>100)return {error:"CoachPlan måste innehålla 1–100 träningspass."};
+  const types=new Set(["TrailRun","Run","WeightTraining","NordicSki","Yoga","Hike","Rowing","Ride"]),keys=new Set(),out=[];
+  const ws=weekStartValue?TrailHealth.day(weekStartValue):null;if(weekStartValue&&!ws)return {error:"CoachPlan har ogiltigt startdatum."};
+  for(let i=0;i<workouts.length;i++){const w=workouts[i],date=TrailHealth.day(w?.date),minutes=TrailHealth.number(w?.minutes),name=typeof w?.name==="string"?w.name.trim():"",type=w?.type;
+    if(!date||!types.has(type)||!name||name.length>200||minutes==null||minutes<5||minutes>360)return {error:`Pass ${i+1}: ogiltigt datum, sport, namn eller längd (5–360 minuter). Ingen plan har ändrats.`};
+    if(ws&&(date<ws||date>TrailHealth.addDay(ws,27)))return {error:`Pass ${i+1}: datum utanför planens fyra veckor.`};
+    const key=`${date}|${sportFamily(type)}|${name.toLowerCase()}`;if(keys.has(key))return {error:`Pass ${i+1}: dubblerat pass. Ingen plan har ändrats.`};keys.add(key);out.push({...w,date,name,type,minutes:Math.round(minutes)});
+  }
+  return {workouts:out};
+}
 async function importCoachPlan(){
+  if(publishInFlight||refreshInFlight)return importMessage("Vänta tills pågående synk/publicering är klar.","warn");
   const input=$("coachPlanFile");
   const file=input.files?.[0];
   if(!file)return importMessage("Välj CoachPlan.json som du fått tillbaka från ChatGPT.","warn");
 
+  if(file.size>5*1024*1024){input.value="";return importMessage("CoachPlan är för stor (max 5 MB).","err");}
   let obj;
   try{
     obj=JSON.parse(await file.text());
@@ -4383,9 +4403,10 @@ async function importCoachPlan(){
     return importMessage("CoachPlan känns igen men saknar workouts-array.","err");
   }
 
+  const validated=validateCoachWorkouts(obj.workouts,obj.week_start);
+  if(validated.error){input.value="";return importMessage(validated.error,"err");}
   const normalized=[];
-  for(const w of obj.workouts){
-    if(!w.date||!w.type||!w.name||!Number(w.minutes))continue;
+  for(const w of validated.workouts){
     const isStrength=String(w.type).toLowerCase().includes("weight")||String(w.type).toLowerCase().includes("strength");
     const mode=String(w.strength_mode||"") || (String(w.name).toLowerCase().includes("gym")?"gym":"home");
     const skind=strengthKindFromName(w.name);
@@ -4418,7 +4439,7 @@ async function importCoachPlan(){
 
   // Link imported coach changes to already published Intervals events when possible.
   for(const p of normalized){
-    const ex=resolveExistingPlannedEvent(scheduleEvents,p);
+    let ex;try{ex=resolveExistingPlannedEvent(scheduleEvents,p);}catch(e){input.value="";return importMessage(e.message||"Flera matchande kalenderpass; granska först.","err");}
     if(ex){
       p.event_id=ex.id;
       p.external_id=s(ex,["external_id"],"")||stablePlanExternalId(p);
@@ -4427,6 +4448,7 @@ async function importCoachPlan(){
     }
   }
 
+  if(publishInFlight||refreshInFlight){input.value="";return importMessage("Synk pågår; importera filen när den är klar.","warn");}
   importedCoachPlan=obj;
 
   // Replace only next-week / READY items; keep week 2–4 as roadmap.

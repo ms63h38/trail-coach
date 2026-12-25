@@ -28,3 +28,10 @@ jobs:
           npx playwright install --with-deps webkit
       - name: iPhone WebKit smoke and mock Intervals integration
         run: node tests/browser.cjs
+      - name: Save synthetic-data iPhone screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trail-coach-3-iphone-preview
+          path: test-artifacts/*.png
+          if-no-files-found: ignore
