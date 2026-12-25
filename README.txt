@@ -1,25 +1,22 @@
-TRAIL COACH 2.7.0
+TRAIL COACH 3.0.0 — iPhone PWA
+Build: 2026-12-25
 
-Production release from tested RC1.
+This version replaces the 2.7 compressed runtime with directly editable HTML, CSS and JavaScript. No build step, framework, third-party runtime CDN, or server is required. Install from Safari using Add to Home Screen / Open as Web App.
 
-Core fixes:
-- Native manual Rowing/Ride publishing through the same verified Intervals pipeline as planned workouts.
-- POST for new events, PUT for matched events, mandatory server read-back before PUBLISHED.
-- Only READY/dirty items are written.
-- Stable external_id for manual workouts.
-- Snapshot contract validation.
-- Trail Engine SVG and cross-training handling.
-- Strength A/B/C structured workout support.
-- Removed runtime hotfix architecture from 2.5/2.6.1.
+NEW
+- Today: new health briefing, latest dated HRV, resting pulse, sleep and paired BP, plus interactive weekly activity strip.
+- Analysis: Health Studio with 7 / 28 / 90 / 180 / 365-day charts, date cursor, measurement coverage, explicit gaps, and separate manual blood pressure markers.
+- Manual BP: optional dated local measurements, validation, replace/delete; no write to Intervals.
+- Coach Snapshot and raw data export include the new additive health_history object. Health-only JSON export and iOS file-share support are available; fallback download remains.
+- Recovery freshness is relative to today's calendar date. No composite score without a current objective wellness signal. BP is not part of the score.
+- Week windows no longer include the following Monday. Sport verification now handles objects properly. Publishing is single-flight, uses stable identity and exact matching, and requires read-back including planned duration. Invalid payloads do not silently erase data. Network requests time out.
+- Versioned static PWA shell; offline app shell only, not cached private Intervals responses. Existing local storage keys and CoachPlan schema retained.
 
-QA before release:
-- 40/40 browser/mock-Intervals regression tests passed.
-- JavaScript/service-worker syntax passed.
-- 270/270 unique static IDs.
-- 316/316 unique function declarations.
+DATA
+Intervals.icu remains the source for synced health/training. Trail Coach does not read Apple Health / HealthKit directly. The app displays measurements, not clinical advice. Manual BP entries stay on that device and are included separately in explicitly requested exports. Health files contain sensitive information; share intentionally.
 
-Deployment note:
-The tested 2.7 application is stored as a gzip/base64 static payload split into .tc27/index.part* and reconstructed by index.html at startup. This avoids the previous service-worker code-patching architecture; no runtime hotfix script is injected.
-
-Version: 2.7.0
-Build: 2026-09-10
+DEVELOPMENT
+Serve from a static HTTP server at repo root (e.g. python3 -m http.server 8000). App source: index.html, app.css, app.js, health.js. No build needed.
+Run: node --check app.js && node --check health.js && node --check sw.js && node --test tests/core.test.cjs
+Browser suite: npm install --no-save playwright@1.51.1; npx playwright install webkit; node tests/browser.cjs
+More details and release checklist: TECHNICAL_REVIEW.md.

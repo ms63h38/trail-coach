@@ -4,9 +4,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
-  "description": "Trail Coach 2.7 — consolidated Intervals publishing and code-quality fixes.",
+  "background_color": "#0b0d0f",
+  "theme_color": "#0b0d0f",
+  "description": "Trail Coach 3.0 – din träningsdag, hälsostudio och adaptiv träningsplan.",
   "icons": [
     {
       "src": "icon-192.png",
@@ -18,5 +18,7 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "./",
+  "orientation": "portrait"
 }
