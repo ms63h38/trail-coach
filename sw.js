@@ -1,5 +1,5 @@
 /* Trail Coach 3.0 PWA shell. Never cache Intervals/API responses. */
-const CACHE='trailcoach-3-v300';
+const CACHE='trailcoach-3-v300-r1';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./app.css?v=3.0.0','./health.js?v=3.0.0','./app.js?v=3.0.0'];
 const ASSET_URLS=new Set(SHELL.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
